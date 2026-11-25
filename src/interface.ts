@@ -67,7 +67,7 @@ export function setupUI(
     if (selStrategy) {
         selStrategy.value =
             StepStrategy[experimentState.rayMarchingConfig.strategy];
-        selStrategy.addEventListener("change", (e) => {
+        selStrategy.addEventListener("change", async (e) => {
             experimentState.rayMarchingConfig.strategy =
                 StepStrategy[
                     (e.target as HTMLSelectElement)
@@ -78,7 +78,7 @@ export function setupUI(
                 experimentState.rayMarchingConfig.strategy ===
                 StepStrategy.cellLocalLipschitz
             ) {
-                renderer.ensureLipschitzGrid();
+                await renderer.ensureLipschitzGrid();
             }
             onRayMarchingConfigChanged?.();
         });
@@ -190,8 +190,8 @@ export function setupUI(
         "btn-apply-lipschitz",
     ) as HTMLButtonElement;
     if (btnApplyLipschitz) {
-        btnApplyLipschitz.addEventListener("click", () => {
-            renderer.rebuildLipschitzGrid();
+        btnApplyLipschitz.addEventListener("click", async () => {
+            await renderer.rebuildLipschitzGrid();
             onRayMarchingConfigChanged?.();
         });
     }
@@ -249,8 +249,8 @@ export function setupUI(
         "btn-apply-rbf",
     ) as HTMLButtonElement;
     if (btnApplyRbf) {
-        btnApplyRbf.addEventListener("click", () => {
-            renderer.rebuildRbfAssets();
+        btnApplyRbf.addEventListener("click", async () => {
+            await renderer.rebuildRbfAssets();
         });
     }
 }

@@ -18,11 +18,7 @@ import {
 } from "./scene-uniforms";
 import { MeshCameraUniformInput, MeshRenderer } from "./mesh-renderer";
 import { buildMarchingCubesMesh, ExtractedMesh } from "./mesh";
-import {
-    buildLipschitzGrid,
-    LipschitzGrid,
-    LipschitzGridConfig,
-} from "./lipschitz-grid";
+import { LipschitzGrid, LipschitzGridConfig } from "./lipschitz-grid";
 
 const TIMESTAMP_BUFFER_SIZE = 2 * BigUint64Array.BYTES_PER_ELEMENT;
 
@@ -59,6 +55,7 @@ export class Renderer {
 
     rbfFit!: RbfFitResult;
     lipschitzGrid?: LipschitzGrid;
+    private lipschitzGridBuild?: Promise<void>;
 
     experimentState: ExperimentState;
 
@@ -74,8 +71,8 @@ export class Renderer {
     sceneUniform!: UniformInput;
     localCellUniform!: UniformInput;
 
-    yaw: number = 0.7;
-    pitch: number = 0.5;
+    yaw: number = 0.0;
+    pitch: number = 0.1;
     radius: number = 10;
     readonly target: Vec3 = vec3.fromValues(0, 0, 0);
     readonly fieldOfView: number = Math.PI / 4;
@@ -297,7 +294,7 @@ export class Renderer {
 
         this.createLocalCellsPipeline();
 
-        this.rebuildLipschitzGrid();
+        await this.rebuildLipschitzGrid();
 
         this.meshRenderer = new MeshRenderer(this.device, this.format);
         this.meshRenderer.initialize();
@@ -362,7 +359,7 @@ export class Renderer {
         this.format = "bgra8unorm";
 
         this.context.configure({
-            alphaMode: "opaque",
+            alphaMode: "premultiplied",
             device: this.device,
             format: this.format,
         });
@@ -592,13 +589,12 @@ export class Renderer {
             );
             computePass.end();
 
-            // for every step start a render pass
             const pass = encoder.beginRenderPass({
                 colorAttachments: [
                     {
                         view: this.context.getCurrentTexture().createView(),
                         loadOp: "clear",
-                        clearValue: [0.8118, 0.9333, 1.0, 1.0],
+                        clearValue: [0.984, 0.894, 0.871, 1.0],
                         storeOp: "store",
                     },
                 ],
@@ -651,7 +647,7 @@ export class Renderer {
                     {
                         view: this.context.getCurrentTexture().createView(),
                         loadOp: "clear",
-                        clearValue: [0.8118, 0.9333, 1.0, 1.0],
+                        clearValue: [0.984, 0.894, 0.871, 1.0],
                         storeOp: "store",
                     },
                 ],
@@ -863,7 +859,7 @@ export class Renderer {
         this.canvas.addEventListener("pointercancel", releasePointer);
     }
 
-    rebuildRbfAssets() {
+    async rebuildRbfAssets(): Promise<void> {
         this.rbfFit = createBuiltInRbfFit(
             this.experimentState.rbfConfig,
             this.experimentState.sceneId,
@@ -899,7 +895,7 @@ export class Renderer {
             this.experimentState.rayMarchingConfig.strategy ===
             StepStrategy.cellLocalLipschitz
         ) {
-            this.rebuildLipschitzGrid();
+            await this.rebuildLipschitzGrid();
         }
         this.rebuildComputeBindGroup();
         if (
@@ -926,10 +922,13 @@ export class Renderer {
         }
     }
 
-    ensureLipschitzGrid(): void {
-        if (!this.lipschitzGrid) {
-            this.rebuildLipschitzGrid();
-        }
+    ensureLipschitzGrid(): Promise<void> {
+        return (
+            this.lipschitzGridBuild ??
+            (this.lipschitzGrid
+                ? Promise.resolve()
+                : this.rebuildLipschitzGrid())
+        );
     }
 
     updateLocalCellsUniform() {
@@ -954,16 +953,24 @@ export class Renderer {
         );
     }
 
-    rebuildLipschitzGrid(): void {
+    rebuildLipschitzGrid(): Promise<void> {
         const config: LipschitzGridConfig = {
             resolution:
                 this.experimentState.rayMarchingConfig.lipschitzGridResolution,
             samplesPerAxis:
                 this.experimentState.rayMarchingConfig.lipschitzSamplesPerAxis,
         };
+        const boxMin = vec3.clone(this.rbfFit.boxMin);
+        const boxMax = vec3.clone(this.rbfFit.boxMax);
 
         this.lipschitzBuffer.destroy();
         this.createLipschitzBuffer();
+        const buffer = this.lipschitzBuffer;
+        const readback = this.device.createBuffer({
+            label: "Lipschitz readback buffer",
+            size: buffer.size,
+            usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ,
+        });
 
         this.createBindGroups();
 
@@ -983,34 +990,58 @@ export class Renderer {
         );
 
         gridPass.end();
+        encoder.copyBufferToBuffer(buffer, 0, readback, 0, buffer.size);
 
         this.device.queue.submit([encoder.finish()]);
 
-        // const start = performance.now();
-        // const grid = buildLipschitzGrid(
-        //     this.rbfFit,
-        //     this.experimentState.rbfConfig,
-        //     config,
-        // );
-        // const elapsed = performance.now() - start;
+        this.lipschitzGridBuild = readback
+            .mapAsync(GPUMapMode.READ)
+            .then(() => {
+                console.log("Construção das celulas finalizada");
+                if (buffer !== this.lipschitzBuffer) {
+                    return;
+                }
 
-        // this.lipschitzGrid = grid;
-        // this.lipschitzBuffer.destroy();
-        // this.lipschitzBuffer = this.createLipschitzBuffer(grid.values);
-        // if (rebuildBindGroup && this.computeBindGroupLayout) {
-        //     this.rebuildComputeBindGroup();
-        // }
+                const values = new Float32Array(
+                    readback.getMappedRange().slice(),
+                );
+                let minimumBound = Infinity;
+                let maximumBound = 0;
+                for (const value of values) {
+                    minimumBound = Math.min(minimumBound, value);
+                    maximumBound = Math.max(maximumBound, value);
+                }
 
-        // console.log(
-        //     `Lipschitz grid ${grid.nx}x${grid.ny}x${grid.nz}: ` +
-        //         `${grid.gradientSampleCount} gradient samples, ` +
-        //         `bounds ${grid.minimumBound}..${grid.maximumBound}, ` +
-        //         `${elapsed} ms`,
-        // );
+                this.lipschitzGrid = {
+                    nx: config.resolution,
+                    ny: config.resolution,
+                    nz: config.resolution,
+                    boxMin,
+                    boxMax,
+                    cellSize: vec3.scale(
+                        vec3.subtract(boxMax, boxMin),
+                        1 / config.resolution,
+                    ),
+                    values,
+                    gradientSampleCount:
+                        config.resolution ** 3 * config.samplesPerAxis ** 3,
+                    minimumBound,
+                    maximumBound,
+                };
+            })
+            .finally(() => {
+                readback.unmap();
+                readback.destroy();
+                if (buffer === this.lipschitzBuffer) {
+                    this.lipschitzGridBuild = undefined;
+                }
+            });
+        return this.lipschitzGridBuild;
     }
 
     private invalidateLipschitzGrid(): void {
         this.lipschitzGrid = undefined;
+        this.lipschitzGridBuild = undefined;
         this.lipschitzBuffer.destroy();
         this.createLipschitzBuffer();
     }
@@ -1027,7 +1058,10 @@ export class Renderer {
         this.lipschitzBuffer = this.device.createBuffer({
             label: "Lipschitz buffer",
             size: values.byteLength,
-            usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
+            usage:
+                GPUBufferUsage.STORAGE |
+                GPUBufferUsage.COPY_DST |
+                GPUBufferUsage.COPY_SRC,
         });
         this.device.queue.writeBuffer(this.lipschitzBuffer, 0, values);
     }

@@ -30,7 +30,7 @@ fn phong(baseColor: vec3f, point: vec3f, normal: vec3f) -> vec3f {
     let ambient = 0.2 * baseColor;
     let diffuseColor = 0.6 * baseColor;
     let specularColor = vec3f(0.45, 0.45, 0.45);
-    let shininess = 48.0;
+    let shininess = 5.0;
     let viewDirection = normalize(eye - point);
 
     var lighting = ambient;
@@ -50,7 +50,7 @@ fn phong(baseColor: vec3f, point: vec3f, normal: vec3f) -> vec3f {
 
 @fragment
 fn main(input: FragmentInput) -> @location(0) vec4f {
-    let baseColor = vec3f(0.85, 0.28, 0.18);
+    let baseColor = vec3f(0.96, 0.84, 0.23);
     let normal = normalize(input.normal);
     let shaded = phong(baseColor, input.worldPosition, normal);
 

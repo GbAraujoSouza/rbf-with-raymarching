@@ -57,10 +57,10 @@ export interface ExperimentState {
 }
 
 export const DEFAULT_EXPERIMENT_STATE: ExperimentState = {
-    sceneId: "bunny",
+    sceneId: "dragon",
     renderMode: RenderMode.shaded,
     marchingCubesConfig: {
-        resolution: 16,
+        resolution: 15,
         isoValue: 0,
         extraPadding: 0,
     },
@@ -69,8 +69,8 @@ export const DEFAULT_EXPERIMENT_STATE: ExperimentState = {
         epsilon: 1e-4,
         maxDistance: 20,
         maxSteps: 255,
-        correctionLinear: 1,
-        correctionPower: 1,
+        correctionLinear: 0.55,
+        correctionPower: 1.34,
         lipschitzGridResolution: 8,
         lipschitzSamplesPerAxis: 3,
     },

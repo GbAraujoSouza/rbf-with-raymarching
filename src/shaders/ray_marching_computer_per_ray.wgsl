@@ -68,7 +68,7 @@ struct LipschitzCellAxis {
     exitDepth: f32,
 }
 
-const RAY_LANES: u32 = 32u;
+const RAY_LANES: u32 = 64u;
 const RAY_MARCHING: u32 = 0u;
 const RAY_HIT: u32 = 1u;
 const RAY_MISS: u32 = 2u;
@@ -472,7 +472,7 @@ fn main(
     );
 
     if (result.distance >= sceneUniforms.maxDistance) {
-        let a = 0.5 * rayDirection.y + 1.0;
+        //let a = 0.5 * rayDirection.y + 1.0;
         //let gradientColor = (1.0 - a)*vec4f(0.984, 0.894, 0.871, 1.0) + a*vec4f(0.820, 0.812, 0.847, 1.0);
 
         let topColor = vec3f(0.820, 0.812, 0.847);
@@ -481,12 +481,13 @@ fn main(
 
         let t = clamp(uv.y, 0.0, 1.0);
 
-        var gradientColor: vec3f;
-        if (t < 0.4) {
-            gradientColor = mix(topColor, middleColor, t / 0.4);
-        }
+        var gradientColor: vec3f = bottomColor;
+        // if (t < 0.4) {
+        //     gradientColor = mix(topColor, middleColor, t / 0.4);
+        // } else {
+        //     gradientColor = mix(middleColor, bottomColor, (t - 0.4) / 0.6);
+        // }
 
-        gradientColor = mix(middleColor, bottomColor, (t - 0.4) / 0.6);
         textureStore(screenTexture, screenPos, vec4f(gradientColor, 1.0));
         return;
     }
