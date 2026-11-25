@@ -85,6 +85,7 @@ struct RayState {
 }
 
 var<workgroup> partialSums: array<f32, RAY_LANES>;
+var<workgroup> partialEvaluations: array<vec4f, RAY_LANES>;
 var<workgroup> sharedRayState: RayState;
 
 fn gaussian(point: vec3f, center: vec3f) -> f32 {
@@ -131,6 +132,51 @@ fn kernel(point: vec3f, center: vec3f) -> f32 {
             return length(point - center);
         }
     }
+}
+
+// xyz: gradient contribution; w: kernel value, before applying the weight.
+fn kernelAndGradient(point: vec3f, center: vec3f) -> vec4f {
+    let offset = point - center;
+    let q = dot(offset, offset);
+    // Preserve the current sequential gradient formulas for this experiment.
+    let derivativeRadius = 1.0;
+    var fieldValue = 0.0;
+    var derivativeScale = 0.0;
+
+    switch(u32(sceneUniforms.kernelType)) {
+        case 1u {
+            let epsilon = sceneUniforms.gaussianEpsilon;
+            let epsilonSquared = epsilon * epsilon;
+            fieldValue = exp(-epsilonSquared * q);
+            derivativeScale = -2.0 * epsilonSquared *
+                exp(-epsilonSquared * derivativeRadius * derivativeRadius);
+        }
+        case 2u {
+            let radius = length(offset);
+            fieldValue = radius * radius * radius;
+            derivativeScale = 3.0 * derivativeRadius;
+        }
+        case 3u {
+            let radius = length(offset);
+            let r2 = radius * radius;
+            fieldValue = r2 * r2 * radius;
+            derivativeScale = 5.0 * derivativeRadius * derivativeRadius * derivativeRadius;
+        }
+        case 4u {
+            let logarithm = log(q);
+            if (q != 0.0) {
+                fieldValue = q * 0.5 * logarithm;
+            }
+            derivativeScale = logarithm + 1.0;
+        }
+        default {
+            // Linear kernel (including the existing fallback).
+            fieldValue = length(offset);
+            derivativeScale = 1.0 / derivativeRadius;
+        }
+    }
+
+    return vec4f(derivativeScale * offset, fieldValue);
 }
 
 fn rbfGradient(point: vec3f) -> vec3f {
@@ -208,6 +254,29 @@ fn rbfField(point: vec3f, lane: u32) -> f32 {
     return workgroupUniformLoad(&partialSums[0]);
 }
 
+fn rbfFieldAndGradient(point: vec3f, lane: u32) -> vec4f {
+    let sampleCount = u32(sceneUniforms.screenAndCounts.z);
+    var partial = vec4f(0.0);
+
+    for (var index = lane; index < sampleCount; index += RAY_LANES) {
+        let center = samplePositions.values[index].xyz;
+        let weight = sampleWeights.values[index];
+        partial += weight * kernelAndGradient(point, center);
+    }
+
+    partialEvaluations[lane] = partial;
+    workgroupBarrier();
+
+    for (var stride = RAY_LANES / 2u; stride > 0u; stride /= 2u) {
+        if (lane < stride) {
+            partialEvaluations[lane] += partialEvaluations[lane + stride];
+        }
+        workgroupBarrier();
+    }
+
+    return workgroupUniformLoad(&partialEvaluations[0]);
+}
+
 fn adjustedStep(baseStep: f32) -> f32 {
     let epsilon = sceneUniforms.epsilon;
     let linear = sceneUniforms.correctionLinear;
@@ -219,12 +288,11 @@ fn adjustedStep(baseStep: f32) -> f32 {
     return max(linear * pow(flooredBase, power), epsilon);
 }
 
-fn calculateStep(distanceToSurface: f32, point: vec3f) -> f32 {
+fn calculateStep(distanceToSurface: f32, gradient: vec3f) -> f32 {
     let strategyId = u32(sceneUniforms.stepStrategy);
     switch strategyId {
         case 1u {
             // Gradient
-            let gradient = rbfGradient(point);
             return adjustedStep(distanceToSurface / max(length(gradient), 0.01));
         }
         case 3u {
@@ -359,7 +427,13 @@ fn shortestDistanceToSurface(
         }
 
         let point = localRayOrigin + state.depth * localRayDirection;
-        let fieldValue = rbfField(point, lane);
+        var evaluation = vec4f(0.0);
+        if (u32(sceneUniforms.stepStrategy) == 1u) {
+            evaluation = rbfFieldAndGradient(point, lane);
+        } else {
+            evaluation.w = rbfField(point, lane);
+        }
+        let fieldValue = evaluation.w;
 
         // Only the leader advances the ray; all lanes join the next evaluation.
         if (lane == 0u) {
@@ -382,7 +456,7 @@ fn shortestDistanceToSurface(
                     lipschitzSteps.cellExitDepth,
                 );
             } else {
-                let stepDistance = calculateStep(distanceToSurface, point);
+                let stepDistance = calculateStep(distanceToSurface, evaluation.xyz);
                 hitSurface = hitSurface || stepDistance <= epsilon;
                 nextDepth = state.depth + stepDistance;
             }
