@@ -382,7 +382,9 @@ fn shortestDistanceToSurface(
                     lipschitzSteps.cellExitDepth,
                 );
             } else {
-                nextDepth = state.depth + calculateStep(distanceToSurface, point);
+                let stepDistance = calculateStep(distanceToSurface, point);
+                hitSurface = hitSurface || stepDistance <= epsilon;
+                nextDepth = state.depth + stepDistance;
             }
 
             sharedRayState.stepCount += 1u;

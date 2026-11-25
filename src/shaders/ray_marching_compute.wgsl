@@ -379,8 +379,9 @@ fn shortestDistanceToSurface(rayOrigin: vec3f, rayDirection: vec3f, useDebugPoin
                 lipschitzSteps.cellExitDepth,
             );
         } else {
-            hitSurface = fieldValue < 0.0;
-            nextDepth = depth + calculateStep(distanceToSurface, point);
+            let stepDistance = calculateStep(distanceToSurface, point);
+            hitSurface = fieldValue < 0.0 || stepDistance <= epsilon;
+            nextDepth = depth + stepDistance;
         }
 
         if (hitSurface) {
