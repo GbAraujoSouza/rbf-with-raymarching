@@ -12,9 +12,27 @@ interface PlotPoint {
     y: number;
 }
 
+export interface DistancePlotCapture {
+    plotImage: string;
+    distancePlot: {
+        sampleCount: number;
+        aboveLineCount: number;
+        belowLineCount: number;
+        meanAbsoluteError: number | null;
+    };
+}
+
 export class RbfDistancePlot {
+    static createForExport(config: RayMarchingConfig): RbfDistancePlot {
+        const canvas = document.createElement("canvas");
+        canvas.width = 1000;
+        canvas.height = 750;
+        return new RbfDistancePlot(canvas, document.createElement("span"), config, false);
+    }
+
     private readonly chart: Chart<"scatter" | "line", PlotPoint[]>;
-    private calculationId = 0;
+    private finishAnalysis?: () => void;
+    private analysisFit?: RbfFitResult;
     private analysis?: RbfDistanceAnalysis;
     private lipschitzGrid?: LipschitzGrid;
     private rayMarchingConfig: RayMarchingConfig;
@@ -23,6 +41,7 @@ export class RbfDistancePlot {
         canvas: HTMLCanvasElement,
         private readonly statusElement: HTMLElement,
         rayMarchingConfig: RayMarchingConfig,
+        responsive = true,
     ) {
         this.rayMarchingConfig = { ...rayMarchingConfig };
         this.chart = new Chart<"scatter" | "line", PlotPoint[]>(canvas, {
@@ -47,7 +66,8 @@ export class RbfDistancePlot {
                 ],
             },
             options: {
-                responsive: true,
+                responsive,
+                devicePixelRatio: responsive ? undefined : 1,
                 maintainAspectRatio: false,
                 animation: false,
                 parsing: false,
@@ -96,30 +116,93 @@ export class RbfDistancePlot {
         });
     }
 
+    setAnalysis(analysis: RbfDistanceAnalysis): void {
+        this.analysis = analysis;
+    }
+
+    exportCurrentAnalysis(
+        fit: RbfFitResult,
+        config: RayMarchingConfig,
+        lipschitzGrid?: LipschitzGrid,
+    ): DistancePlotCapture {
+        if (fit !== this.analysisFit) {
+            throw new Error("Experiment resources changed. Click Capture Metrics again.");
+        }
+        this.finishAnalysis?.();
+        if (!this.analysis) throw new Error("The distance analysis is not ready.");
+        const plot = RbfDistancePlot.createForExport(config);
+        try {
+            plot.setAnalysis(this.analysis);
+            plot.updateStepStrategy(config, lipschitzGrid);
+            return plot.exportCapture();
+        } finally {
+            plot.destroy();
+        }
+    }
+
+    exportCapture(): DistancePlotCapture {
+        const points = this.chart.data.datasets[0].data;
+        let aboveLineCount = 0;
+        let belowLineCount = 0;
+        let absoluteErrorSum = 0;
+        for (const { x, y } of points) {
+            if (x < y) aboveLineCount++;
+            if (x > y) belowLineCount++;
+            absoluteErrorSum += Math.abs(x - y);
+        }
+
+        const source = this.chart.canvas;
+        const image = document.createElement("canvas");
+        image.width = source.width;
+        image.height = source.height;
+        const context = image.getContext("2d");
+        if (!context) {
+            throw new Error("Could not create the plot export canvas.");
+        }
+        context.fillStyle = "#1e2028";
+        context.fillRect(0, 0, image.width, image.height);
+        context.drawImage(source, 0, 0);
+        return {
+            plotImage: image.toDataURL("image/png"),
+            distancePlot: {
+                sampleCount: points.length,
+                aboveLineCount,
+                belowLineCount,
+                meanAbsoluteError: points.length ? absoluteErrorSum / points.length : null,
+            },
+        };
+    }
+
+    destroy(): void {
+        this.chart.destroy();
+    }
+
     scheduleAnalysis(
         fit: RbfFitResult,
         config: RbfFitConfig,
         lipschitzGrid?: LipschitzGrid,
     ): void {
-        const calculationId = ++this.calculationId;
         const configSnapshot = { ...config };
+        this.analysisFit = fit;
         this.analysis = undefined;
         this.lipschitzGrid = lipschitzGrid;
         this.statusElement.textContent = "Calculating...";
 
+        const finishAnalysis = () => {
+            if (this.finishAnalysis !== finishAnalysis) return;
+            const analysis = analyzeRbfDistance(fit, configSnapshot);
+            this.finishAnalysis = undefined;
+            this.setAnalysis(analysis);
+            this.updateChart(analysis);
+        };
+        this.finishAnalysis = finishAnalysis;
         requestAnimationFrame(() => {
             window.setTimeout(() => {
-                if (calculationId !== this.calculationId) {
-                    return;
+                try {
+                    finishAnalysis();
+                } catch (error) {
+                    console.error("Distance analysis failed", error);
                 }
-
-                const analysis = analyzeRbfDistance(fit, configSnapshot);
-                if (calculationId !== this.calculationId) {
-                    return;
-                }
-
-                this.analysis = analysis;
-                this.updateChart(analysis);
             }, 0);
         });
     }

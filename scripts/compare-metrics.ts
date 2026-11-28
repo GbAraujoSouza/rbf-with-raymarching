@@ -3,6 +3,7 @@ const {
     writeFileSync: writeComparisonFile,
 } = require("node:fs");
 const { basename: metricFileName } = require("node:path");
+const { parseArgs } = require("node:util") as typeof import("node:util");
 
 const METRIC_LAYOUT = ["distance", "stepCount", "hit"];
 const STRIDE = METRIC_LAYOUT.length;
@@ -176,48 +177,41 @@ function display(value: number | null, digits: number): string {
 function printReport(result: Comparison): void {
     console.log(`\nCandidate: ${result.candidate}`);
     console.log(`Config changes: ${result.configChanges}`);
-    console.log(`GPU frame time (ms): ${display(result.frameGpuTimeMs, 3)}`);
+    console.log(`GPU frame time (ms): ${display(result.frameGpuTimeMs, 6)}`);
     console.log(
-        `Hit agreement: ${result.agreement}/${result.pixels} (${percent(result.agreement, result.pixels).toFixed(2)}%)`,
+        `Hit agreement: ${result.agreement}/${result.pixels} (${percent(result.agreement, result.pixels).toFixed(6)}%)`,
     );
     console.log(
-        `False positives: ${result.falsePositives} (${percent(result.falsePositives, result.pixels).toFixed(2)}%)`,
+        `False positives: ${result.falsePositives} (${percent(result.falsePositives, result.pixels).toFixed(6)}%)`,
     );
     console.log(
-        `False negatives: ${result.falseNegatives} (${percent(result.falseNegatives, result.pixels).toFixed(2)}%)`,
+        `False negatives: ${result.falseNegatives} (${percent(result.falseNegatives, result.pixels).toFixed(6)}%)`,
     );
     console.log(
         `Distance MAE: ${display(result.mae, 6)} (${result.commonHits} common hits)`,
     );
     console.log(
-        `Mean steps: ${display(result.baselineSteps.mean, 2)} -> ${display(result.candidateSteps.mean, 2)}`,
+        `Mean steps: ${display(result.baselineSteps.mean, 6)} -> ${display(result.candidateSteps.mean, 6)}`,
     );
     console.log(
-        `Median steps: ${display(result.baselineSteps.median, 2)} -> ${display(result.candidateSteps.median, 2)}`,
+        `Median steps: ${display(result.baselineSteps.median, 6)} -> ${display(result.candidateSteps.median, 6)}`,
     );
 }
 
-function printTable(results: Comparison[]): void {
-    console.log("\nSummary");
-    console.table(
-        results.map((result, i) => ({
+function summarizeResults(results: Comparison[]) {
+    return results.map((result, index) => {
+        const steps = index === 0 ? result.baselineSteps : result.candidateSteps;
+        return {
             Candidate: result.candidate,
-            "Config changes": result.configChanges,
-            "GPU frame (ms)": display(result.frameGpuTimeMs, 3),
-            "Hit agreement": `${percent(result.agreement, result.pixels).toFixed(2)}%`,
-            FP: `${percent(result.falsePositives, result.pixels).toFixed(2)}%`,
-            FN: `${percent(result.falseNegatives, result.pixels).toFixed(2)}%`,
+            "GPU frame (ms)": display(result.frameGpuTimeMs, 6),
+            "Hit agreement": `${percent(result.agreement, result.pixels).toFixed(6)}%`,
+            FP: `${percent(result.falsePositives, result.pixels).toFixed(6)}%`,
+            FN: `${percent(result.falseNegatives, result.pixels).toFixed(6)}%`,
             MAE: display(result.mae, 6),
-            Mean:
-                i == 0
-                    ? display(result.baselineSteps.mean, 2)
-                    : display(result.candidateSteps.mean, 2),
-            Median:
-                i == 0
-                    ? display(result.baselineSteps.median, 2)
-                    : display(result.candidateSteps.median, 2),
-        })),
-    );
+            Mean: display(steps.mean, 6),
+            Median: display(steps.median, 6),
+        };
+    });
 }
 
 function escapeCsv(value: unknown): string {
@@ -277,10 +271,15 @@ function writeCsv(results: Comparison[]): void {
 }
 
 function runSnapshotComparison(argv: string[]): void {
-    const [baselinePath, ...candidatePaths] = argv.slice(2);
+    const { values, positionals } = parseArgs({
+        args: argv.slice(2),
+        options: { "summary-csv": { type: "string" } },
+        allowPositionals: true,
+    });
+    const [baselinePath, ...candidatePaths] = positionals;
     if (!baselinePath || candidatePaths.length === 0) {
         throw new Error(
-            "Usage: npm run compare-metrics -- <baseline.json> <candidate.json> [candidate.json ...]",
+            "Usage: npm run compare-metrics -- <baseline.json> <candidate.json> [candidate.json ...] [--summary-csv <path>]",
         );
     }
 
@@ -316,8 +315,26 @@ function runSnapshotComparison(argv: string[]): void {
         printReport(result);
     }
 
-    printTable(results);
-    writeCsv(results);
+    const summary = summarizeResults(results);
+    console.log("\nSummary");
+    console.table(
+        summary.map(({ Candidate, ...metrics }, index) => ({
+            Candidate,
+            "Config changes": results[index].configChanges,
+            ...metrics,
+        })),
+    );
+
+    const summaryPath = values["summary-csv"];
+    if (summaryPath === undefined) {
+        writeCsv(results);
+        return;
+    }
+
+    const rows = [Object.keys(summary[0]), ...summary.map((row) => Object.values(row))];
+    const csv = rows.map((row) => row.map(escapeCsv).join(",")).join("\n");
+    writeComparisonFile(summaryPath, `${csv}\n`);
+    console.log(`Created ${summaryPath}.`);
 }
 
 try {

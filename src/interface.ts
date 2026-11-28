@@ -4,7 +4,8 @@ import { RbfKernel } from "./rbf";
 
 export function setupUI(
     renderer: Renderer,
-    onRayMarchingConfigChanged?: () => void,
+    onRayMarchingConfigChanged: () => void,
+    onCaptureExperiment: () => Promise<void>,
 ) {
     const experimentState = renderer.experimentState;
 
@@ -80,7 +81,7 @@ export function setupUI(
             ) {
                 await renderer.ensureLipschitzGrid();
             }
-            onRayMarchingConfigChanged?.();
+            onRayMarchingConfigChanged();
         });
     }
     updateCorrectionControls();
@@ -192,7 +193,7 @@ export function setupUI(
     if (btnApplyLipschitz) {
         btnApplyLipschitz.addEventListener("click", async () => {
             await renderer.rebuildLipschitzGrid();
-            onRayMarchingConfigChanged?.();
+            onRayMarchingConfigChanged();
         });
     }
 
@@ -200,8 +201,16 @@ export function setupUI(
         "btn-capture-metrics",
     ) as HTMLButtonElement;
     if (btnCaptureMetrics) {
-        btnCaptureMetrics.addEventListener("click", () => {
-            renderer.captureMetrics();
+        btnCaptureMetrics.addEventListener("click", async () => {
+            btnCaptureMetrics.disabled = true;
+            try {
+                await onCaptureExperiment();
+            } catch (error) {
+                console.error("Experiment capture failed", error);
+                window.alert(error instanceof Error ? error.message : String(error));
+            } finally {
+                btnCaptureMetrics.disabled = false;
+            }
         });
     }
 

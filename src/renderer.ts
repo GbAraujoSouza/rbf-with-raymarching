@@ -19,6 +19,7 @@ import {
 import { MeshCameraUniformInput, MeshRenderer } from "./mesh-renderer";
 import { buildMarchingCubesMesh, ExtractedMesh } from "./mesh";
 import { LipschitzGrid, LipschitzGridConfig } from "./lipschitz-grid";
+import type { DistancePlotCapture } from "./rbf-distance-plot";
 
 const TIMESTAMP_BUFFER_SIZE = 2 * BigUint64Array.BYTES_PER_ELEMENT;
 
@@ -89,7 +90,14 @@ export class Renderer {
         (fit: RbfFitResult, config: RbfFitConfig) => void
     >();
 
-    private copyMetricsToBuffer: boolean = false;
+    private pendingCapture?: {
+        getPlotCapture: () => DistancePlotCapture;
+        resolve: () => void;
+        reject: (error: unknown) => void;
+    };
+    private appliedRbf?: { sceneId: ExperimentState["sceneId"]; config: RbfFitConfig };
+    private appliedGrid?: LipschitzGridConfig & Pick<RbfFitConfig, "kernel" | "gaussianEpsilon">;
+    private continuousRendering: boolean = true;
 
     constructor(
         canvas: HTMLCanvasElement,
@@ -114,13 +122,46 @@ export class Renderer {
         this.meshRenderer.setMesh(mesh);
     }
 
-    captureMetrics(): void {
+    captureExperiment(getPlotCapture: () => DistancePlotCapture): Promise<void> {
         if (this.experimentState.renderBackend !== RenderBackend.rayMarching) {
-            console.warn("Metrics capture is only available for Ray Marching.");
-            return;
+            return Promise.reject(new Error("Experiment capture requires Ray Marching."));
         }
+        if (this.pendingCapture) {
+            return Promise.reject(new Error("An experiment capture is already queued."));
+        }
+        return new Promise((resolve, reject) => {
+            this.pendingCapture = { getPlotCapture, resolve, reject };
+        });
+    }
 
-        this.copyMetricsToBuffer = true;
+    waitForLipschitzGrid(): Promise<void> | undefined {
+        return this.lipschitzGridBuild;
+    }
+
+    private checkExperimentCapture(): void {
+        const { sceneId, rbfConfig, rayMarchingConfig } = this.experimentState;
+        const appliedRbf = this.appliedRbf;
+        if (appliedRbf?.sceneId !== sceneId ||
+            Object.keys(appliedRbf.config).some(
+                (key) => appliedRbf.config[key as keyof RbfFitConfig] !== rbfConfig[key as keyof RbfFitConfig],
+            )) {
+            throw new Error("Click Apply RBF Config before capturing the experiment.");
+        }
+        if (rayMarchingConfig.strategy === StepStrategy.cellLocalLipschitz) {
+            const grid = this.appliedGrid;
+            if (this.lipschitzGridBuild || !this.lipschitzGrid ||
+                grid?.resolution !== rayMarchingConfig.lipschitzGridResolution ||
+                grid.samplesPerAxis !== rayMarchingConfig.lipschitzSamplesPerAxis ||
+                grid.kernel !== rbfConfig.kernel || grid.gaussianEpsilon !== rbfConfig.gaussianEpsilon) {
+                throw new Error("Click Apply Lipschitz Grid before capturing the experiment.");
+            }
+        }
+    }
+
+    private fitCurrentRbf(): void {
+        const { sceneId, rbfConfig: { debugPointRadius: _, ...config } } = this.experimentState;
+        this.rbfFit = createBuiltInRbfFit(config, sceneId);
+        this.appliedRbf = { sceneId, config };
     }
 
     createRbfBuffers() {
@@ -268,7 +309,8 @@ export class Renderer {
         });
     }
 
-    async initialize() {
+    async initialize(continuousRendering: boolean = true) {
+        this.continuousRendering = continuousRendering;
         await this.setupDevice();
 
         this.createTextures();
@@ -295,6 +337,8 @@ export class Renderer {
         this.createLocalCellsPipeline();
 
         await this.rebuildLipschitzGrid();
+
+        if (!continuousRendering) return;
 
         this.meshRenderer = new MeshRenderer(this.device, this.format);
         this.meshRenderer.initialize();
@@ -447,10 +491,7 @@ export class Renderer {
     }
 
     createAssets() {
-        this.rbfFit = createBuiltInRbfFit(
-            this.experimentState.rbfConfig,
-            this.experimentState.sceneId,
-        );
+        this.fitCurrentRbf();
 
         const samplerDescriptor: GPUSamplerDescriptor = {
             addressModeU: "repeat",
@@ -568,11 +609,13 @@ export class Renderer {
 
         const encoder = this.device.createCommandEncoder();
 
+        const capture = this.pendingCapture;
+        this.pendingCapture = undefined;
+
         if (this.experimentState.renderBackend == RenderBackend.rayMarching) {
-            const captureMetrics = this.shouldCaptureMetrics();
             const computePass: GPUComputePassEncoder = encoder.beginComputePass(
                 {
-                    timestampWrites: captureMetrics
+                    timestampWrites: capture
                         ? {
                               querySet: this.timestampQuerySet,
                               beginningOfPassWriteIndex: 0,
@@ -598,7 +641,7 @@ export class Renderer {
                         storeOp: "store",
                     },
                 ],
-                timestampWrites: captureMetrics
+                timestampWrites: capture
                     ? {
                           querySet: this.timestampQuerySet,
                           endOfPassWriteIndex: 1,
@@ -612,7 +655,7 @@ export class Renderer {
             pass.draw(6, 1, 0, 0);
 
             pass.end();
-            if (captureMetrics) {
+            if (capture) {
                 encoder.resolveQuerySet(
                     this.timestampQuerySet,
                     0,
@@ -634,12 +677,20 @@ export class Renderer {
             const commandBuffer = encoder.finish();
             this.device.queue.submit([commandBuffer]);
 
-            if (captureMetrics) {
-                await this.unmapToBuffer(screenWidth, screenHeight);
+            if (capture) {
+                try {
+                    this.checkExperimentCapture();
+                    const plotCapture = capture.getPlotCapture();
+                    // Snapshot the canvas and configuration before yielding to GPU readback.
+                    const image = this.canvas.toDataURL("image/png");
+                    await this.exportExperiment(screenWidth, screenHeight, image, plotCapture);
+                    capture.resolve();
+                } catch (error) {
+                    capture.reject(error);
+                }
             }
-        }
-
-        if (this.experimentState.renderBackend == RenderBackend.marchingCubes) {
+        } else if (this.experimentState.renderBackend == RenderBackend.marchingCubes) {
+            capture?.reject(new Error("Experiment capture requires Ray Marching."));
             this.meshRenderer.resize(this.canvas.width, this.canvas.height);
 
             const pass = encoder.beginRenderPass({
@@ -666,50 +717,58 @@ export class Renderer {
             this.device.queue.submit([commandBuffer]);
         }
 
-        requestAnimationFrame(this.render);
+        if (this.continuousRendering) requestAnimationFrame(this.render);
     };
 
-    private async unmapToBuffer(width: number, height: number) {
-        await Promise.all([
-            this.metricsResultBuffer.mapAsync(GPUMapMode.READ),
-            this.timestampResultBuffer.mapAsync(GPUMapMode.READ),
-        ]);
-        const result = new Float32Array(
-            this.metricsResultBuffer.getMappedRange().slice(),
-        );
-        const timestamps = new BigUint64Array(
-            this.timestampResultBuffer.getMappedRange().slice(),
-        );
-        const frameGpuTimeMs =
-            Number(timestamps[1] - timestamps[0]) / 1_000_000;
-        this.metricsResultBuffer.unmap();
-        this.timestampResultBuffer.unmap();
-
-        const snapshot = {
-            width,
-            height,
-            sceneId: this.experimentState.sceneId,
-            rbfConfig: this.experimentState.rbfConfig,
-            rayMarchingConfig: this.experimentState.rayMarchingConfig,
-            metricLayout: ["distance", "stepCount", "hit"],
-            frameGpuTimeMs,
-            metrics: Array.from(result),
+    private async exportExperiment(
+        width: number,
+        height: number,
+        image: string,
+        { plotImage, distancePlot }: DistancePlotCapture,
+    ) {
+        const { sceneId, rbfConfig, rayMarchingConfig } = this.experimentState;
+        const config = {
+            sceneId,
+            rbfConfig: { ...rbfConfig },
+            rayMarchingConfig: { ...rayMarchingConfig },
         };
-
-        await fetch("/write-metrics", {
+        const metricsBuffer = this.metricsResultBuffer;
+        const timestampBuffer = this.timestampResultBuffer;
+        let body: string;
+        try {
+            const mappings = await Promise.allSettled([
+                metricsBuffer.mapAsync(GPUMapMode.READ),
+                timestampBuffer.mapAsync(GPUMapMode.READ),
+            ]);
+            for (const mapping of mappings) {
+                if (mapping.status === "rejected") throw mapping.reason;
+            }
+            const metrics = new Float32Array(metricsBuffer.getMappedRange());
+            const timestamps = new BigUint64Array(timestampBuffer.getMappedRange());
+            const snapshot = {
+                width,
+                height,
+                ...config,
+                metricLayout: ["distance", "stepCount", "hit"],
+                frameGpuTimeMs: Number(timestamps[1] - timestamps[0]) / 1_000_000,
+                metrics: Array.from(metrics),
+                distancePlot,
+            };
+            body = JSON.stringify({ snapshot, image, plotImage });
+        } finally {
+            if (metricsBuffer.mapState === "mapped") metricsBuffer.unmap();
+            if (timestampBuffer.mapState === "mapped") timestampBuffer.unmap();
+        }
+        const response = await fetch("/write-experiment", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(snapshot),
+            body,
         });
-
-        this.copyMetricsToBuffer = false;
-    }
-
-    private shouldCaptureMetrics(): boolean {
-        return (
-            this.experimentState.renderBackend == RenderBackend.rayMarching &&
-            this.copyMetricsToBuffer
-        );
+        if (!response.ok) {
+            throw new Error(
+                `Experiment export failed: ${response.status} ${await response.text()}`,
+            );
+        }
     }
 
     /**
@@ -860,10 +919,7 @@ export class Renderer {
     }
 
     async rebuildRbfAssets(): Promise<void> {
-        this.rbfFit = createBuiltInRbfFit(
-            this.experimentState.rbfConfig,
-            this.experimentState.sceneId,
-        );
+        this.fitCurrentRbf();
 
         this.positionsBuffer.destroy();
         this.weightsBuffer.destroy();
@@ -960,6 +1016,7 @@ export class Renderer {
             samplesPerAxis:
                 this.experimentState.rayMarchingConfig.lipschitzSamplesPerAxis,
         };
+        const { kernel, gaussianEpsilon } = this.experimentState.rbfConfig;
         const boxMin = vec3.clone(this.rbfFit.boxMin);
         const boxMax = vec3.clone(this.rbfFit.boxMax);
 
@@ -1012,6 +1069,7 @@ export class Renderer {
                     maximumBound = Math.max(maximumBound, value);
                 }
 
+                this.appliedGrid = { ...config, kernel, gaussianEpsilon };
                 this.lipschitzGrid = {
                     nx: config.resolution,
                     ny: config.resolution,
