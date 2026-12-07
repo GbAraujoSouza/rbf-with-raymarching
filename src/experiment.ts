@@ -60,7 +60,7 @@ export const DEFAULT_EXPERIMENT_STATE: ExperimentState = {
     sceneId: "dragon",
     renderMode: RenderMode.shaded,
     marchingCubesConfig: {
-        resolution: 256,
+        resolution: 64,
         isoValue: 0,
         extraPadding: 0,
     },
@@ -75,7 +75,7 @@ export const DEFAULT_EXPERIMENT_STATE: ExperimentState = {
         lipschitzSamplesPerAxis: 4,
     },
     rbfConfig: {
-        surfaceSampleCount: 1000,
+        surfaceSampleCount: 100,
         gaussianEpsilon: 1.35,
         sphereRadius: 1.5,
         debugPointRadius: 0.02,

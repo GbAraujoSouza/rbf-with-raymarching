@@ -57,26 +57,40 @@ module.exports = (env = {}, argv = {}) => {
     ],
     devServer: {
       setupMiddlewares: (middlewares, devServer) => {
-        devServer.app.post("/write-metrics", (req, res) => {
+        devServer.app.post("/write-experiment", (req, res) => {
             let contents = "";
-
             req.setEncoding("utf8");
             req.on("data", chunk => contents += chunk);
-
             req.on("end", () => {
-                let index = 1;
-                let outputPath;
+                try {
+                    const { snapshot, image, plotImage } = JSON.parse(contents);
+                    const strategy = ["naive", "gradient", "cellLocalLipschitz", "stepTracing"][snapshot.rayMarchingConfig.strategy];
+                    const pngPrefix = "data:image/png;base64,";
+                    const scene = snapshot.sceneId.replace(/[^a-zA-Z0-9_-]/g, "_");
+                    const directory = path.join(__dirname, "results", scene);
+                    fs.mkdirSync(directory, { recursive: true });
 
-                do {
-                    outputPath = path.resolve(__dirname, `metrics-${index}.json`);
-                    index++;
-                } while (fs.existsSync(outputPath));
+                    const { correctionLinear, correctionPower } = snapshot.rayMarchingConfig;
+                    const [a, b] = [correctionLinear, correctionPower].map((value) => {
+                        const coefficient = Number(value);
+                        return Number.isInteger(coefficient) ? coefficient.toFixed(1) : String(coefficient);
+                    });
+                    const outputPath = path.join(
+                        directory,
+                        `${strategy}_a${a}_b${b}`,
+                    );
+                    fs.writeFileSync(`${outputPath}.png`, Buffer.from(image.slice(pngPrefix.length), "base64"));
+                    fs.writeFileSync(`${outputPath}-plot.png`, Buffer.from(plotImage.slice(pngPrefix.length), "base64"));
+                    fs.writeFileSync(`${outputPath}.json`, JSON.stringify(snapshot));
 
-                fs.writeFileSync(outputPath, contents);
-                console.log(`Metrics saved to ${outputPath}`);
-                res.status(201).end();
-            })
-        })
+                    console.log(`Experiment saved to ${outputPath}`);
+                    res.status(201).end();
+                } catch (error) {
+                    console.error("Experiment export failed:", error);
+                    res.status(500).send("Could not write experiment files.");
+                }
+            });
+        });
         return middlewares;
       },
       static: {
