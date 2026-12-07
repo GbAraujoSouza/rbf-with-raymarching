@@ -8,136 +8,50 @@ import { analyzeRbfDistance } from "./rbf-distance-analysis";
 import { RbfDistancePlot } from "./rbf-distance-plot";
 import { Renderer } from "./renderer";
 
-// Edit the shared scene/RBF settings here, and the ray marching cases below.
 export const BATCH_CONFIG = {
     width: 1920,
     height: 1080,
-    camera: { yaw: 0, pitch: 0.1, radius: 10 },
+    camera: { yaw: 0, radius: 5 },
     state: DEFAULT_EXPERIMENT_STATE,
 };
 
-export const BATCH_CASES: {
+interface BatchScene {
     sceneId: SceneId;
     surfaceSampleCount: number;
-    cases: Partial<RayMarchingConfig>[];
-}[] = [
-    // {
-    //     sceneId: "sphere",
-    //     surfaceSampleCount: 100,
-    //     cases: [
-    //         {
-    //             strategy: StepStrategy.naive,
-    //             correctionLinear: 0.65,
-    //             correctionPower: 0.75,
-    //         },
-    //         {
-    //             strategy: StepStrategy.gradient,
-    //             correctionLinear: 0.59,
-    //             correctionPower: 0.97,
-    //         },
-    //         {
-    //             strategy: StepStrategy.cellLocalLipschitz,
-    //             correctionLinear: 0.6,
-    //             correctionPower: 0.71,
-    //         },
-    //         { strategy: StepStrategy.stepTracing },
-    //     ],
-    // },
-    // {
-    //     sceneId: "torus",
-    //     surfaceSampleCount: 100,
-    //     cases: [
-    //         {
-    //             strategy: StepStrategy.naive,
-    //             correctionLinear: 0.58,
-    //             correctionPower: 1.23,
-    //         },
-    //         {
-    //             strategy: StepStrategy.gradient,
-    //             correctionLinear: 0.45,
-    //             correctionPower: 0.61,
-    //         },
-    //         {
-    //             strategy: StepStrategy.cellLocalLipschitz,
-    //             correctionLinear: 0.68,
-    //             correctionPower: 1.11,
-    //         },
-    //         { strategy: StepStrategy.stepTracing },
-    //     ],
-    // },
-    {
-        sceneId: "bunny",
-        surfaceSampleCount: 1000,
-        cases: [
-            {
-                strategy: StepStrategy.naive,
-                correctionLinear: 0.91,
-                correctionPower: 1.11,
-            },
-            {
-                strategy: StepStrategy.naive,
-                correctionLinear: 1.0,
-                correctionPower: 1.0,
-            },
-            {
-                strategy: StepStrategy.naive,
-                correctionLinear: 0.81,
-                correctionPower: 1.11,
-            },
-            {
-                strategy: StepStrategy.naive,
-                correctionLinear: 1.01,
-                correctionPower: 1.11,
-            },
-            {
-                strategy: StepStrategy.naive,
-                correctionLinear: 0.91,
-                correctionPower: 1.01,
-            },
-            {
-                strategy: StepStrategy.naive,
-                correctionLinear: 0.91,
-                correctionPower: 1.21,
-            },
-            // {
-            //     strategy: StepStrategy.gradient,
-            //     correctionLinear: 0.55,
-            //     correctionPower: 1.18,
-            // },
-            // {
-            //     strategy: StepStrategy.cellLocalLipschitz,
-            //     correctionLinear: 0.89,
-            //     correctionPower: 1.11,
-            // },
-            // { strategy: StepStrategy.stepTracing },
-        ],
-    },
-    // {
-    //     sceneId: "dragon",
-    //     surfaceSampleCount: 1000,
-    //     cases: [
-    //         {
-    //             strategy: StepStrategy.naive,
-    //             correctionLinear: 0.92,
-    //             correctionPower: 1.2,
-    //         },
-    //         {
-    //             strategy: StepStrategy.gradient,
-    //             correctionLinear: 0.59,
-    //             correctionPower: 1.5,
-    //         },
-    //         {
-    //             strategy: StepStrategy.cellLocalLipschitz,
-    //             correctionLinear: 0.73,
-    //             correctionPower: 1.24,
-    //         },
-    //         { strategy: StepStrategy.stepTracing },
-    //     ],
-    // },
+    pitch: number;
+}
+
+export const BATCH_SCENES: BatchScene[] = [
+    // { sceneId: "sphere", surfaceSampleCount: 100, pitch: 0.1 },
+    // { sceneId: "torus", surfaceSampleCount: 100, pitch: 0.5 },
+    // { sceneId: "bunny", surfaceSampleCount: 1000, pitch: 0.1 },
+    { sceneId: "dragon", surfaceSampleCount: 1000, pitch: 0.1 },
 ];
 
+const STEP_STRATEGIES = [
+    StepStrategy.naive,
+    //StepStrategy.gradient,
+    //StepStrategy.cellLocalLipschitz,
+];
+
+function createCoefficientCases(): Partial<RayMarchingConfig>[] {
+    const cases: Partial<RayMarchingConfig>[] = [];
+    for (const strategy of STEP_STRATEGIES) {
+        for (let aIndex = 0; aIndex <= 20; aIndex++) {
+            for (let bIndex = 0; bIndex <= 20; bIndex++) {
+                cases.push({
+                    strategy,
+                    correctionLinear: aIndex / 10,
+                    correctionPower: bIndex / 10,
+                });
+            }
+        }
+    }
+    return cases;
+}
+
 export async function runBatch(canvas: HTMLCanvasElement): Promise<void> {
-    const [firstScene] = BATCH_CASES;
+    const [firstScene] = BATCH_SCENES;
     if (!firstScene) return;
 
     canvas.width = BATCH_CONFIG.width;
@@ -145,32 +59,29 @@ export async function runBatch(canvas: HTMLCanvasElement): Promise<void> {
     const state = structuredClone(BATCH_CONFIG.state);
     state.sceneId = firstScene.sceneId;
     state.rbfConfig.surfaceSampleCount = firstScene.surfaceSampleCount;
+
     const renderer = new Renderer(canvas, state);
     renderer.yaw = BATCH_CONFIG.camera.yaw;
-    renderer.pitch = BATCH_CONFIG.camera.pitch;
+    renderer.pitch = firstScene.pitch;
     renderer.radius = BATCH_CONFIG.camera.radius;
+
     await renderer.initialize(false);
 
     const plot = RbfDistancePlot.createForExport(
         renderer.experimentState.rayMarchingConfig,
     );
 
+    // const cases = createCoefficientCases();
+    const cases = [[0.59, 1.50]].map(([correctionLinear, correctionPower]) => ({
+        strategy: StepStrategy.stepTracing,
+        correctionLinear,
+        correctionPower,
+    }));
     try {
-        for (const { sceneId, surfaceSampleCount, cases } of BATCH_CASES) {
-            if (
-                state.sceneId !== sceneId ||
-                state.rbfConfig.surfaceSampleCount !== surfaceSampleCount
-            ) {
-                state.sceneId = sceneId;
-                state.rbfConfig.surfaceSampleCount = surfaceSampleCount;
-                await renderer.rebuildRbfAssets();
-            }
-            plot.setAnalysis(
-                analyzeRbfDistance(
-                    renderer.rbfFit,
-                    renderer.experimentState.rbfConfig,
-                ),
-            );
+        for (const { sceneId, surfaceSampleCount, pitch } of BATCH_SCENES) {
+            state.sceneId = sceneId;
+            state.rbfConfig.surfaceSampleCount = surfaceSampleCount;
+            renderer.pitch = pitch;
             for (const [index, config] of cases.entries()) {
                 renderer.experimentState.rayMarchingConfig = {
                     ...BATCH_CONFIG.state.rayMarchingConfig,
@@ -181,9 +92,13 @@ export async function runBatch(canvas: HTMLCanvasElement): Promise<void> {
                 console.log(
                     `Experiment ${index + 1}/${cases.length}: ${renderer.experimentState.sceneId}/${StepStrategy[strategy]}`,
                 );
-                if (strategy === StepStrategy.cellLocalLipschitz) {
-                    await renderer.rebuildLipschitzGrid();
-                }
+                await renderer.rebuildRbfAssets();
+                plot.setAnalysis(
+                    analyzeRbfDistance(
+                        renderer.rbfFit,
+                        renderer.experimentState.rbfConfig,
+                    ),
+                );
                 plot.updateStepStrategy(
                     renderer.experimentState.rayMarchingConfig,
                     renderer.lipschitzGrid,

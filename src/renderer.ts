@@ -74,7 +74,7 @@ export class Renderer {
 
     yaw: number = 0.0;
     pitch: number = 0.1;
-    radius: number = 10;
+    radius: number = 5;
     readonly target: Vec3 = vec3.fromValues(0, 0, 0);
     readonly fieldOfView: number = Math.PI / 4;
 
@@ -95,8 +95,6 @@ export class Renderer {
         resolve: () => void;
         reject: (error: unknown) => void;
     };
-    private appliedRbf?: { sceneId: ExperimentState["sceneId"]; config: RbfFitConfig };
-    private appliedGrid?: LipschitzGridConfig & Pick<RbfFitConfig, "kernel" | "gaussianEpsilon">;
     private continuousRendering: boolean = true;
 
     constructor(
@@ -111,6 +109,7 @@ export class Renderer {
         const fit: RbfFitResult = this.rbfFit;
         const config: RbfFitConfig = this.experimentState.rbfConfig;
 
+        const startTime = performance.now();
         const mesh: ExtractedMesh = buildMarchingCubesMesh(
             fit,
             config,
@@ -118,16 +117,24 @@ export class Renderer {
             this.experimentState.marchingCubesConfig.isoValue,
             this.experimentState.marchingCubesConfig.extraPadding,
         );
+        const durationMs = performance.now() - startTime;
+        console.log(`Marching Cubes levou ${durationMs.toFixed(2)} ms`);
 
         this.meshRenderer.setMesh(mesh);
     }
 
-    captureExperiment(getPlotCapture: () => DistancePlotCapture): Promise<void> {
+    captureExperiment(
+        getPlotCapture: () => DistancePlotCapture,
+    ): Promise<void> {
         if (this.experimentState.renderBackend !== RenderBackend.rayMarching) {
-            return Promise.reject(new Error("Experiment capture requires Ray Marching."));
+            return Promise.reject(
+                new Error("Experiment capture requires Ray Marching."),
+            );
         }
         if (this.pendingCapture) {
-            return Promise.reject(new Error("An experiment capture is already queued."));
+            return Promise.reject(
+                new Error("An experiment capture is already queued."),
+            );
         }
         return new Promise((resolve, reject) => {
             this.pendingCapture = { getPlotCapture, resolve, reject };
@@ -138,30 +145,9 @@ export class Renderer {
         return this.lipschitzGridBuild;
     }
 
-    private checkExperimentCapture(): void {
-        const { sceneId, rbfConfig, rayMarchingConfig } = this.experimentState;
-        const appliedRbf = this.appliedRbf;
-        if (appliedRbf?.sceneId !== sceneId ||
-            Object.keys(appliedRbf.config).some(
-                (key) => appliedRbf.config[key as keyof RbfFitConfig] !== rbfConfig[key as keyof RbfFitConfig],
-            )) {
-            throw new Error("Click Apply RBF Config before capturing the experiment.");
-        }
-        if (rayMarchingConfig.strategy === StepStrategy.cellLocalLipschitz) {
-            const grid = this.appliedGrid;
-            if (this.lipschitzGridBuild || !this.lipschitzGrid ||
-                grid?.resolution !== rayMarchingConfig.lipschitzGridResolution ||
-                grid.samplesPerAxis !== rayMarchingConfig.lipschitzSamplesPerAxis ||
-                grid.kernel !== rbfConfig.kernel || grid.gaussianEpsilon !== rbfConfig.gaussianEpsilon) {
-                throw new Error("Click Apply Lipschitz Grid before capturing the experiment.");
-            }
-        }
-    }
-
     private fitCurrentRbf(): void {
-        const { sceneId, rbfConfig: { debugPointRadius: _, ...config } } = this.experimentState;
-        this.rbfFit = createBuiltInRbfFit(config, sceneId);
-        this.appliedRbf = { sceneId, config };
+        const { sceneId, rbfConfig } = this.experimentState;
+        this.rbfFit = createBuiltInRbfFit(rbfConfig, sceneId);
     }
 
     createRbfBuffers() {
@@ -637,7 +623,7 @@ export class Renderer {
                     {
                         view: this.context.getCurrentTexture().createView(),
                         loadOp: "clear",
-                        clearValue: [0.984, 0.894, 0.871, 1.0],
+                        clearValue: [0.913725, 0.929412, 0.933333, 1.0],
                         storeOp: "store",
                     },
                 ],
@@ -679,18 +665,26 @@ export class Renderer {
 
             if (capture) {
                 try {
-                    this.checkExperimentCapture();
                     const plotCapture = capture.getPlotCapture();
                     // Snapshot the canvas and configuration before yielding to GPU readback.
                     const image = this.canvas.toDataURL("image/png");
-                    await this.exportExperiment(screenWidth, screenHeight, image, plotCapture);
+                    await this.exportExperiment(
+                        screenWidth,
+                        screenHeight,
+                        image,
+                        plotCapture,
+                    );
                     capture.resolve();
                 } catch (error) {
                     capture.reject(error);
                 }
             }
-        } else if (this.experimentState.renderBackend == RenderBackend.marchingCubes) {
-            capture?.reject(new Error("Experiment capture requires Ray Marching."));
+        } else if (
+            this.experimentState.renderBackend == RenderBackend.marchingCubes
+        ) {
+            capture?.reject(
+                new Error("Experiment capture requires Ray Marching."),
+            );
             this.meshRenderer.resize(this.canvas.width, this.canvas.height);
 
             const pass = encoder.beginRenderPass({
@@ -698,7 +692,7 @@ export class Renderer {
                     {
                         view: this.context.getCurrentTexture().createView(),
                         loadOp: "clear",
-                        clearValue: [0.984, 0.894, 0.871, 1.0],
+                        clearValue: [0.913725, 0.929412, 0.933333, 1.0],
                         storeOp: "store",
                     },
                 ],
@@ -744,13 +738,16 @@ export class Renderer {
                 if (mapping.status === "rejected") throw mapping.reason;
             }
             const metrics = new Float32Array(metricsBuffer.getMappedRange());
-            const timestamps = new BigUint64Array(timestampBuffer.getMappedRange());
+            const timestamps = new BigUint64Array(
+                timestampBuffer.getMappedRange(),
+            );
             const snapshot = {
                 width,
                 height,
                 ...config,
                 metricLayout: ["distance", "stepCount", "hit"],
-                frameGpuTimeMs: Number(timestamps[1] - timestamps[0]) / 1_000_000,
+                frameGpuTimeMs:
+                    Number(timestamps[1] - timestamps[0]) / 1_000_000,
                 metrics: Array.from(metrics),
                 distancePlot,
             };
@@ -1016,7 +1013,6 @@ export class Renderer {
             samplesPerAxis:
                 this.experimentState.rayMarchingConfig.lipschitzSamplesPerAxis,
         };
-        const { kernel, gaussianEpsilon } = this.experimentState.rbfConfig;
         const boxMin = vec3.clone(this.rbfFit.boxMin);
         const boxMax = vec3.clone(this.rbfFit.boxMax);
 
@@ -1069,7 +1065,6 @@ export class Renderer {
                     maximumBound = Math.max(maximumBound, value);
                 }
 
-                this.appliedGrid = { ...config, kernel, gaussianEpsilon };
                 this.lipschitzGrid = {
                     nx: config.resolution,
                     ny: config.resolution,

@@ -170,7 +170,6 @@ fn kernelAndGradient(point: vec3f, center: vec3f) -> vec4f {
             derivativeScale = logarithm + 1.0;
         }
         default {
-            // Linear kernel (including the existing fallback).
             fieldValue = length(offset);
             derivativeScale = 1.0 / derivativeRadius;
         }
@@ -551,7 +550,9 @@ fn main(
 
         let topColor = vec3f(0.820, 0.812, 0.847);
         let middleColor = vec3f(0.914, 0.859, 0.859);
-        let bottomColor = vec3f(0.984, 0.894, 0.871);
+        //let bottomColor = vec3f(0.984, 0.894, 0.871);
+
+        let bottomColor = vec3f(0.913725, 0.929412, 0.933333);
 
         let t = clamp(uv.y, 0.0, 1.0);
 

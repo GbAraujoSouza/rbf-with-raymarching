@@ -57,10 +57,10 @@ export interface ExperimentState {
 }
 
 export const DEFAULT_EXPERIMENT_STATE: ExperimentState = {
-    sceneId: "bunny",
+    sceneId: "dragon",
     renderMode: RenderMode.shaded,
     marchingCubesConfig: {
-        resolution: 32,
+        resolution: 256,
         isoValue: 0,
         extraPadding: 0,
     },
@@ -84,5 +84,5 @@ export const DEFAULT_EXPERIMENT_STATE: ExperimentState = {
         kernel: RbfKernel.thinPlate,
     },
     showControlPoints: false,
-    renderBackend: RenderBackend.rayMarching,
+    renderBackend: RenderBackend.marchingCubes,
 };

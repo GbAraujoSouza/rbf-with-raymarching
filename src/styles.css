@@ -2,6 +2,7 @@ html, body {
   margin: 0;
   height: 100%;
   background-color: #FBE4DE; /* Fallback background before WebGPU loads */
+  background-color: #e9edee; /* Fallback background before WebGPU loads */
   font-family: 'Inter', sans-serif;
   color: #ffffff;
 }

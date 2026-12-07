@@ -1,0 +1,916 @@
+\documentclass [12pt, a4paper, english, brazil, oneside, chapter=TITLE, section=TITLE]{abntex2}
+% Para impressão use doubleside
+% ---
+% Arquivo com  a formatação é lido aqui. Não deve ser modificado
+% ---
+\input{formatacao}
+\usepackage{pdfpages}
+%asdfasdfsdfasd
+% ---
+% GLOSSÁRIO
+% ---
+\makeglossaries
+% ---
+% Entradas do glossário
+% ---
+\input{elementos-postextuais/glossario.tex}
+% ---
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% I N I C I O  D O  D O C U M E N T O
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+\pretextual
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% C A P A (OBRIGATÓRIO)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\setcounter{page}{1}
+\imprimircapa
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% F O L H A  D E  R O S T O  (OBRIGATÓRIO)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\imprimirfolhaderosto
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% F I C H A   C A T A L O G R Á F I A  (OBRIGATÓRIO)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Ficha catalográfica (obrigatório)
+% Para elaborar a ficha catalográfica siga as instruções em
+% http://fichacatalografica.sibi.ufrj.br/}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{fichacatalografica}
+\includepdf{fig_ficha_catalografica.pdf}
+\end{fichacatalografica}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% F O L H A   D E   A P R O V A Ç Ã O  (OBRIGATÓRIO)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Isto é um exemplo folha de aprovação.
+% Substitua todo o conteúdo desta página por uma
+% imagem da página assinada pela banca com o comando abaixo:
+% \includepdf{folhadeaprovacao_final.pdf}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\input{elementos-pretextuais/folhadeaprovacao.tex}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% D E D I C A T O R I A  (OPCIONAL)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\input{elementos-pretextuais/dedicatoria.tex}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% A G R A D E C I M E N T O S  (OPCIONAL)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 
+
+\input{elementos-pretextuais/agradecimentos}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% E P I G R A F E (OPCIONAL E SEM TÍTULO)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% 
+
+%\input{elementos-pretextuais/epigrafe.tex}
+%asdfasdfsdfasd
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% R E S U M O    E M    P O R T U G U Ê S  (OBRIGATÓRIO)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\input{elementos-pretextuais/resumo}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% A B S T R A C T  (MANDATORY)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\input{elementos-pretextuais/abstract}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% L I S T A   D E   I L U S T R A Ç Õ E S  (OPCIONAL)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\pdfbookmark[0]{\listfigurename}{lof}
+\listoffigures*
+\cleardoublepage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% L I S T A   D E   C Ó D I G O S (OPCIONAL)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\pdfbookmark[0]{\lstlistlistingname}{lol}
+\begin{KeepFromToc}
+\lstlistoflistings
+\end{KeepFromToc}
+\cleardoublepage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% L I S T A   D E   T A B E L A S  (OPCIONAL)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\pdfbookmark[0]{\listtablename}{lot}
+\listoftables*
+\cleardoublepage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% L I S T A   D E   Q U A D R O S (OPCIONAL)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%\pdfbookmark[0]{\listofquadrosname}{loq}
+%\listofquadros*
+%\cleardoublepage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% L I S T A   D E  A B R E V I A T U R A S  E   S I G L A S 
+% (OPCIONAL)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\input{elementos-pretextuais/abreviaturas.tex}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% L I S T A   D E  S Í M B O L O S   (OPCIONAL)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%\input{elementos-pretextuais/simbolos.tex}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%  S U M Á R I O  (OBRIGATÓRIO)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\pdfbookmark[0]{\contentsname}{toc}
+\tableofcontents*
+\cleardoublepage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%  E L E M E N T O S   T E X T U A I S  (OBRIGATÓRIO)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\textual
+% Coloca apenas o número da página como cabeçalho
+\pagestyle{simple}
+\aliaspagestyle{chapter}{simple}
+
+\chapter{INTRODUÇÃO}
+
+%Na Computação Gráfica, uma superfície implícita pode ser descrita como o conjunto de nível zero de um campo escalar $f:V\subseteq\mathbb{R}^{3}\to\mathbb{R}$, isto é, $\mathcal{S}=\{X\in V\mid f(X)=0\}$. Essa descrição permite a renderização direta da superfície, avaliando a função que a representa em um campo escalar, dispensando a extração prévia de uma malha poligonal.
+
+%Quando a informação geométrica disponível consiste em um conjunto discreto de pontos espalhados no espaço, a construção do campo escalar pode ser formulada como um problema de interpolação de pontos espalhados. Dadas posições $X_i$ e valores escalares prescritos $d_i$, busca-se uma função $f$ que satisfaça $f(X_i)=d_i$. Aos pontos da superfície são atribuídos valores nulos, enquanto restrições auxiliares fora dela recebem valores não nulos, evitando a solução trivial $f= 0$.
+
+A representação e a visualização de superfícies tridimensionais são problemas fundamentais da Computação Gráfica. A maneira como uma superfície é descrita influencia tanto as operações realizadas sobre ela quanto os métodos empregados para produzir sua imagem. Uma possibilidade é utilizar superfícies paramétricas, nas quais a variação de parâmetros determina as posições dos pontos sobre a geometria. Essa descrição é utilizada, por exemplo, em superfícies de Bézier e B-splines, que permitem modelar formas curvas por meio de pontos de controle, com aplicações no projeto de carrocerias e peças industriais.
+
+Outra possibilidade é a representação por superfícies implícitas. Nessa abordagem, a geometria é descrita por uma função avaliada no espaço, e os pontos que satisfazem uma determinada condição sobre seu valor formam a superfície. Em vez de obter diretamente as posições dos pontos a partir de parâmetros, consulta-se a função para localizar a geometria. Essa diferença também se reflete na maneira como a superfície é renderizada.
+
+A visualização de uma superfície implícita pode seguir um caminho direto ou indireto. Na renderização indireta, extrai-se primeiro uma malha poligonal que aproxima a superfície, para então desenhá-la com técnicas convencionais. O \textit{Marching Cubes}, apresentado por \cite{marchingCubes}, é um dos algoritmos utilizados nessa extração. Na renderização direta, a superfície é localizada durante a formação da imagem, sem a necessidade dessa conversão prévia.
+
+Entre as abordagens diretas está o \textit{ray marching}, que busca a superfície por meio de avaliações sucessivas ao longo de raios associados aos pixels da imagem. Cada raio avança em passos até que uma interseção seja detectada ou algum critério de parada seja atingido. A escolha do tamanho desses passos é uma questão central: avanços muito pequenos exigem muitas avaliações, enquanto avanços excessivos podem deixar partes da superfície sem detecção. Uma forma de determinar esse avanço é o \textit{sphere tracing}, apresentado por \cite{hart1996}, que utiliza a distância até a superfície, ou um limite inferior seguro para ela, para permitir que o raio avance sem ultrapassá-la.
+
+Entretanto, nem toda função que descreve uma superfície implícita fornece essa informação de distância. Esse é o caso de campos construídos com funções de base radial, ou \textit{Radial Basis Functions} (RBFs). Essas funções são utilizadas para resolver o problema de interpolação de pontos espalhados: a partir de posições no espaço e valores associados a elas, constrói-se um campo que reproduz os valores prescritos nas amostras. Na representação de superfícies, essas restrições são escolhidas de modo que a geometria corresponda ao conjunto de pontos em que o campo possui valor nulo. Embora o campo resultante represente a superfície, seus valores não correspondem, necessariamente, à distância até ela.
+
+Essa característica dificulta o uso direto do valor do campo como tamanho do passo no \textit{ray marching}. Dependendo de seu comportamento, o avanço pode ultrapassar interseções ou exigir um número elevado de iterações. Além disso, a avaliação de um campo formado por muitas RBFs pode apresentar um custo significativo, ampliando o impacto da quantidade de passos sobre o tempo de renderização. Assim, torna-se relevante investigar estratégias que utilizem informações sobre o campo para determinar avanços mais adequados.
+
+Este trabalho compara experimentalmente estratégias de estimativa e correção de passo na renderização direta por \textit{ray marching} de superfícies implícitas representadas por RBFs. A análise considera correções empíricas e estimativas baseadas na variação do campo, observando seus efeitos sobre a detecção de interseções, o número de passos e o tempo de renderização. Para realizar os experimentos, foi desenvolvida uma aplicação utilizando WebGPU, uma API que permite executar operações de renderização e computação na GPU em aplicações Web \cite{w3cwebgpu}. As comparações são realizadas sobre o mesmo campo e sob condições controladas, permitindo examinar o comportamento das estratégias nos modelos selecionados.
+
+%Uma abordagem para interpolar os pontos no campo escalar utiliza funções de base radial, ou \textit{Radial Basis Functions} (RBFs). Nesse método, a função é expressa como uma combinação ponderada de funções radiais centradas em cada um dos pontos, de forma que a superfície de nível 0 aproxima a geometria desejada.
+
+%Uma das técnicas utilizadas para a representação de superfícies implícitas a partir de pontos espacialmente distribuídos são as funções de base radial, ou \textit{Radial Basis Functions} (RBFs). Neste método, a superfície é obtida a partir da combinação ponderada de funções radiais associadas a diferentes pontos, de forma que a superfície de nível 0 representa a geometria desejada. Essa abordagem permite, por exemplo, a reconstrução de superfícies suaves a partir de uma nuvem de pontos \cite{carr2001}
+
+%Superfícies implícitas podem ser transformadas em malhas geométricas ou renderizadas diretamente. Dentre as técnicas de renderização direta está o \textit{ray marching}, onde raios são lançados a partir da câmera para cada pixel e avançam pela cena até que a superfície seja encontrada ou atinja algum critério de parada. Nesse contexto, \cite{hart1996} apresenta o \textit{sphere tracing}, metodo onde cada passo percorrido na direção de um raio é determinado por uma função de distância, quando o campo utilizado fornece um valor exato ou um limite inferior seguro, de forma que o raio avança sem ultrapassar a primeira interseção da superfície
+
+%A técnica de \textit{ray marching} quando aplicada a uma superfície construída por RBFs encontra algumas imprecisões, já que, mesmo essa sendo determinada pelo conjunto de nível 0 do campo escalar, a magnitude do campo não representa necessariamente a distância euclidiana até a superfície. Portanto, utilizá-lo diretamente como tamanho do passo pode produzir comportamentos inadequados. Se o valor empregado superestimar a distância real, o raio pode ultrapassar a superfície e deixar de detectar uma interseção. Por outro lado, caso a estimativa seja muito conservadora, ou seja, subestimar demais a distância real, o número de iterações aumenta, elevando o custo da renderização. Além disso, a avaliação do campo formado pelas RBFs pode envolver a contribuição de muitos centros, o que aumenta o custo de cada iteração.
+
+\section{Objetivo}
+\subsection{Objetivo Geral}
+Comparar experimentalmente estratégias de estimativa e correção do passo do algoritmo de \textit{ray marching} na renderização de superfícies implícitas construídas por RBFs, avaliando seus efeitos sobre a precisão das interseções, a convergência dos raios e o desempenho computacional.
+
+
+
+\section{Metodologia}
+Este trabalho utiliza uma abordagem experimental, com avaliações quantitativas e visuais. Inicialmente, são amostrados pontos em superfícies definidas matematicamente e em malhas tridimensionais obtidas em um repositório público. A partir dos pontos selecionados e das respectivas normais, são construídas restrições sobre a superfície e fora dela para o ajuste de um campo escalar por RBFs. O campo resultante é utilizado em um renderizador de \textit{ray marching} implementado em WebGPU.
+
+Sobre essa mesma implementação são aplicadas diferentes estratégias de avanço: passos fixos, uso direto do valor do campo, estimativa baseada na magnitude do gradiente e estimativa local de Lipschitz. Também é analisada a influência de parâmetros em uma correção por potência nas estrategia de passo variáveis. Nas comparações, modifica-se a estratégia de avanço ou seus parâmetros específicos, mantendo-se constantes a superfície, o kernel da RBF, a câmera, a resolução da imagem e os demais parâmetros comuns de renderização.
+
+A análise utiliza gráficos que relacionam o tamanho dos passos calculados a uma aproximação da distância à superfície. Esses gráficos permitem examinar o comportamento das estimativas e o efeito da variação de seus parâmetros. A título de comparação visual, também são extraídas malhas poligonais do mesmo campo pelo algoritmo \textit{Marching Cubes}. As imagens dessas malhas são utilizadas como referência complementar para identificar artefatos, regiões não detectadas e diferenças na representação da geometria.
+
+A avaliação quantitativa considera o tempo de GPU por quadro, o número de passos por raio e as divergências na detecção e nas distâncias das interseções em relação a uma configuração de referência. Os resultados das métricas, dos gráficos e das imagens são analisados em conjunto para discutir os efeitos das estratégias sobre a renderização.
+
+
+\bigskip
+
+\chapter{Revisão Bibliográfica}
+Este capítulo apresenta uma revisão bibliográfica sobre o estado da arte e a definição dos conceitos e dos aspectos necessários para a compreensão do trabalho.
+
+\section{Superfícies implícitas e funções de base radial}
+Um campo escalar associa um valor real a cada ponto de um domínio espacial. Considerando $f:V\subseteq\mathbb{R}^3\to\mathbb{R}$, uma superfície implícita pode ser representada pelo conjunto de pontos em que esse campo assume valor zero:
+\begin{equation}
+    \mathcal{S}=\{X\in V\mid f(X)=0\}.
+    \label{eq:superficie-implicita}
+\end{equation} Esse conjunto é denominado conjunto de nível zero do campo. Enquanto a função atribui valores aos pontos do domínio tridimensional, a superfície corresponde aos pontos em que o valor atribuído é nulo.
+
+Quando a geometria é constituída por um conjunto de amostras, a construção de sua superfície pode ser formulada como um problema de interpolação. As chamadas funções de base radial (RBF - \textit{radial basis function}) constituem um arcabouço teórico para resolver o chamado problema de \textit{interpolação de pontos espalhados}. Este problema consiste em estimar uma função implícita $F(X)$ suave, baseada em valores conhecidos $F_i$ para pontos dados ${X_i}$, ou seja, $F_i = F (X_i)$.
+
+Uma função de base radial centrada em $X_i$ depende apenas da distância até esse centro, sendo expressa por $\phi_i(X)=\Phi(\|X-X_i\|)$, em que $\|\cdot\|$ representa a norma euclidiana e $\Phi$ é o \textit{kernel} radial. O campo escalar portanto é construído pela combinação ponderada dessas funções: 
+\[
+F(X) = \sum_{i=1}^n \lambda_i \phi_i(X),
+\] em que $n$ é o número de centros e $\lambda_i$ são os coeficientes desconhecidos. Algumas formulações incluem também um termo polinomial, acompanhado de condições adicionais sobre os coeficientes.
+
+Impondo as condições de interpolação, obtém-se o sistema linear
+\begin{equation}
+    A\boldsymbol{\lambda}=\mathbf{F},
+    \qquad
+    A_{ij}=\Phi\left(\|\mathbf{x}_i-\mathbf{x}_j\|\right),
+    \label{eq:sistema-rbf}
+\end{equation}
+no qual $\boldsymbol{\lambda}=(\lambda_1,\ldots,\lambda_n)^T$ contém os coeficientes desconhecidos e $\mathbf{F}=(F_1,\ldots,F_n)^T$ reúne os valores conhecidos. Cada linha do sistema corresponde a uma condição de interpolação em um dos pontos de amostragem, enquanto cada coluna representa os valores de uma função de base radial, centrada em um dos pontos, quando avaliada nos diferentes pontos de amostragem.
+
+Essa formulação permite relacionar a interpolação de pontos espalhados à representação de superfícies implícitas. \cite{turk1999} utilizam interpolação variacional para construir um campo escalar a partir de restrições que especificam valores nulos sobre a superfície e valores não nulos em pontos auxiliares fora dela. Essas restrições adicionais evitam a solução trivial em que o campo é nulo. A superfície é representada pelo conjunto de nível zero do campo resultante. Os autores exploram essa abordagem na transformação entre formas, formulando a construção das formas intermediárias como um problema de interpolação em uma dimensão adicional.
+
+A aplicação dessa abordagem a grandes conjuntos de dados exige considerar o custo de construção e avaliação do campo. Para funções de suporte infinito, a matriz de interpolação é geralmente densa, isto é, possui uma proporção elevada de entradas não nulas. Seu armazenamento explícito requer $\mathcal{O}(n^2)$ elementos, e a avaliação direta do campo envolve a soma das contribuições dos $n$ centros.
+ 
+Nesse contexto, \cite{carr2001} apresentam métodos para viabilizar o ajuste e a avaliação de RBFs em grandes conjuntos de dados tridimensionais, incluindo uma estratégia gulosa de redução de centros. Os resultados apresentados pelos autores utilizam a base biharmônica $\Phi(r)=r$, de suporte infinito, combinada a métodos rápidos de ajuste e avaliação
+
+Na estratégia gulosa, ajusta-se inicialmente o campo a um subconjunto dos nós de interpolação. O resultado é avaliado nos demais nós, calculando-se o resíduo $d_i-f(X_i)$, que corresponde à diferença entre o valor prescrito e o valor calculado. Novos centros são inseridos onde a magnitude desse resíduo é elevada, e o campo é reajustado. O procedimento é repetido até que os resíduos satisfaçam a tolerância definida. Assim, a representação concentra centros nas regiões mais difíceis de aproximar e reduz a quantidade necessária para representar a superfície.
+
+Enquanto a redução de centros diminui o número de termos, as funções de suporte compacto limitam espacialmente a contribuição de cada RBF. \cite{Morse2001} exploram essa alternativa na interpolação de superfícies implícitas. Uma base radial contínua possui suporte compacto quando existe um raio $r>0$ além do qual ela é identicamente nula. Um exemplo apresentado pelos autores é a função de Wendland de classe $C^2$ em $\mathbb{R}^3$
+\begin{equation}
+    \Phi(r)=(1-r)_+^4(4r+1),
+    \label{eq:rbf-compacta}
+\end{equation}
+em que $(1-r)_+=\max(1-r,0)$. A classificação $C^2$ indica que a função possui derivadas contínuas até a segunda ordem. Assim, a função é nula para $r\geq1$, possuindo raio de suporte igual a 1.
+
+Ao utilizar essa função na matriz definida na Equação~\ref{eq:sistema-rbf}, as entradas correspondentes a pares de centros separados por uma distância maior ou igual a 1 são nulas. Quando cada centro possui poucos vizinhos dentro desse raio, a matriz é esparsa, favorecendo o uso de métodos de armazenamento e solução especializados. Neste trabalho, são utilizadas bases de suporte infinito. As funções de suporte compacto são discutidas como uma alternativa da literatura para reduzir o custo computacional. Independentemente do tipo de suporte, as condições de interpolação não garantem que o valor do campo corresponda à distância euclidiana até a superfície.
+
+%Paralelamente, \cite{Morse2001} avaliam a modelagem de superfícies utilizando RBFs com suporte compacto. Nessas funções, o valor de pontos fora de um raio de influência predeterminado é nulo, transformando a matriz de ajuste em uma matriz esparsa. Isso reduz a complexidade da solução do sistema linear, quando utilizado \textit{solvers} apropriados, permitindo a representação de modelos com milhares de centros de forma eficiente, possibilitando ainda o uso de estruturas de aceleração espaciais.
+
+%Contudo, \cite{Morse2001} também evidenciam uma limitação dessa otimização espacial: na formulação apresentada, a função resultante assume valor zero fora da união dos suportes das RBFs, fazendo com que a superfície desejada não seja o único conjunto de pontos com valor nulo. Além disso, o ajuste por RBFs, sejam globais ou de suporte compacto, não garante que o valor retornado corresponda à distância euclidiana real até a superfície. Essa distinção é um dos pontos centrais deste estudo, pois o uso direto desse valor como tamanho do passo no Sphere Tracing não oferece garantia de segurança, sendo necessário obter limites de distância adequados, como os derivados de limites de Lipschitz descritos por Hart (1996).
+
+\section{Renderização da superfície por \textit{Ray Marching}}
+O \textit{Marching Cubes}, proposto por \cite{marchingCubes}, aproxima uma superfície implícita por uma malha de triângulos. Para isso, o campo escalar é amostrado nos vértices de uma grade regular de células cúbicas. Para extrair o nível zero, o algoritmo classifica os oito vértices de cada célula de acordo com o sinal do campo. Uma tabela de casos indica quais arestas apresentam cruzamentos estimados e como conectá-los para formar os triângulos. A posição de cada cruzamento é estimada por interpolação linear entre os valores do campo nas extremidades da aresta. Na renderização indireta, a malha resultante é então utilizada para gerar a imagem.
+
+Na renderização direta, as interseções com a superfície são buscadas durante a formação da imagem. O \textit{Sphere Tracing}, apresentado por \cite{hart1996}, realiza essa busca avançando o raio em passos calculados a partir de um limite seguro para a distância até a superfície. Quando esse limite é válido, o raio pode avançar mais em regiões vazias e reduzir o passo ao se aproximar do objeto, sem ultrapassar a primeira interseção.
+
+Uma forma de determinar passos seguros utiliza uma constante de Lipschitz $L>0$, que limita a variação do campo em relação à distância entre dois pontos:
+\begin{equation}
+    |f(X)-f(Y)|
+    \leq L\|X-Y\|.
+    \label{eq:lipschitz}
+\end{equation}
+Quando essa condição é válida em todo o domínio considerado, incluindo a superfície, o valor $|f(X)|/L$ não excede a distância de $X$ até a superfície. Portanto, esse valor pode ser utilizado como tamanho de passo sem ultrapassá-la.
+
+O método fornece, portanto, uma base teórica para a renderização proposta neste trabalho. No entanto, sua aplicação a campos gerados por RBFs exige cuidado, porque o valor dessas funções não é, por si só, uma estimativa segura da distância à superfície. Usá-lo diretamente como passo pode fazer o raio ultrapassar uma interseção ou avançar muito lentamente. Portanto, é necessário definir uma forma de estimar os passos de maneira controlada durante a renderização.
+
+\cite{enhancedSphereTracingKeinert} investigam ajustes no avanço dos raios para melhorar o desempenho e a qualidade visual do \textit{Sphere Tracing}. Entre as técnicas estudadas estão a \textit{over-relaxation}, que permite tentar passos maiores com mecanismos de correção, e critérios relacionados à resolução da imagem.
+
+Essas técnicas não são reproduzidas neste trabalho, pois pressupõem propriedades de limite de distância que o campo RBF avaliado não necessariamente satisfaz. Ainda assim, constituem referências importantes para compreender estratégias de aceleração, critérios de convergência e tratamento de artefatos no sphere tracing.
+
+\cite{Batagelo2014GPUBasedST} apresentam uma abordagem para renderizar superfícies definidas por \textit{Least Squares Hermite Radial Basis Functions} (LS-HRBF) utilizando \textit{sphere tracing}. O método combina a avaliação da função durante o traçado dos raios com o particionamento espacial, de modo a considerar os centros relevantes em cada região. Isso reduz o número de avaliações necessárias e favorece a renderização em tempo real.
+
+Os autores também estimam uma constante local de Lipschitz em cada célula da partição a partir do maior módulo do gradiente observado em uma grade regular. A cada iteração, o tamanho do passo é calculado dividindo-se o valor do campo por essa estimativa local. Este trabalho não reproduz a reconstrução por LS-HRBF nem a partição de unidade utilizada pelos autores. Entretanto, investiga uma estratégia relacionada de estimativa local de Lipschitz, construída por amostragem do gradiente em uma grade espacial. Diferentemente da abordagem de \cite{Batagelo2014GPUBasedST}, todos os centros da RBF continuam sendo considerados em cada avaliação do campo.
+
+\section{Objetivos Específicos do Trabalho}
+Dentro desse objetivo geral, encontram-se como metas específicas:
+
+\begin{itemize}
+    \item Implementar uma abordagem base de \textit{ray marching} para superfícies implícitas definidas
+por RBFs;
+
+    \item Implementar diferentes estratégias de determinação do passo, incluindo o uso direto da função, estimativas baseadas no gradiente e limites locais de Lipschitz;
+
+    \item Implementar as estratégias selecionadas em WebGPU utilizando compute shaders;
+
+    \item Comparar as estratégias por meio de métricas como tempo de renderização de um frame, número de passos por raio, erro na posição interseção e ocorrência de interseções não detectadas ou incorretamente detectadas;
+
+    \item Implementar o algoritmo Marching Cubes para extrair uma representação poligonal da superfície implícita e utilizá-la como referência complementar na avaliação visual dos resultados.
+\end{itemize}
+
+\chapter{Metodologia e implementação}
+\section{Visão geral do sistema}
+Neste projeto foi realizada a implementação de um programa que contém uma pipeline de renderização, utilizando-se a API WebGPU para se estudar o efeito de diferentes métodos de estimativa de passo do algoritmo \textit{ray marching} em superfícies implícitas representadas por RBFs. O programa é executado no navegador e foi desenvolvido na linguagem de programação \textit{Typescript}. Foram amostrados pontos em malhas tridimensionais, os quais foram utilizados na renderização. Em sua interface, a aplicação permite alterar parâmetros como o número de pontos amostrados, número máximo de passos, entre outros. É possível extrair métricas na renderização de um quadro, como o tempo de renderização do mesmo e informações acerca de cada um dos pixels, como a distância percorrida pelo raio desde o observador,  o número de passos e a ocorrência ou não de interseção com a superfície.
+
+\section{seleção de pontos}
+A amostragem de pontos foi feita em duas classes de modelos: superfícies definidas matematicamente e malhas tridimensionais. Dentre as primeiras, foram utilizadas uma esfera de raio $R$ e um toro de raio maior $R$ e raio menor $r$, definidos respectivamente pelas equações:
+\begin{equation}
+  x^2 + y^2 + z^2 = R^2,
+  \label{eq:equacao1}
+\end{equation}
+\begin{equation}
+    (\sqrt{x^2+z^2}-R)^2+y^2=r^2.
+    \label{eq:equacao2}
+\end{equation}
+
+Para as malhas tridimensionais, foram utilizados os modelos \textit{Stanford Bunny} e \textit{Dragon}, disponíveis em \hyperlink{https://graphics.stanford.edu/data/3Dscanrep/}{https://graphics.stanford.edu/data/3Dscanrep/}. Cada malha é centralizada subtraindo-se das posições de cada vértice o centro de sua respectiva caixa delimitadora. Em seguida, essas posições são multiplicadas por um fator comum, calculado a partir da razão entre o tamanho desejado e a maior dimensão da caixa. Isso permite escalar o modelo mantendo suas proporções. As normais dos vértices são obtidas acumulando-se os vetores das faces triangulares adjacentes. Para cada face com vértices $A$, $B$ e $C$, calcula-se $(B-A)\times(C-A)$, somando-se o resultado aos três vértices. A soma em cada um deles é então normalizada para produzir um vetor unitário. Para cada ponto selecionado $p_i$, é atribuído o valor 0 à função implícita. Os pontos de restrição $q_i$ são criados fora da superfície pelo deslocamento na respectiva normal $n_i$:
+\begin{equation}
+f(p_i)=0,\qquad q_i = p_i+\delta n_i, \qquad f(q_i)=\delta,
+\label{eq:equacao3}
+\end{equation}
+
+Visando reduzir o número de pontos amostrados nas malhas tridimensionais, foi empregada uma técnica de seleção gulosa, inspirada em \cite{carr2001}. Primeiro, é selecionado um conjunto inicial de pontos. Em seguida, a função é reajustada e acrescenta-se o ponto cujas restrições apresentam o maior resíduo. Para cada ponto candidato, o resíduo é a maior diferença absoluta entre o valor calculado pelo campo RBF e o valor prescrito nas restrições associadas ao ponto. Esse processo ocorre iterativamente até que o número de pontos configurado seja atingido.
+
+\section{Renderização por \textit{ray marching} em WebGPU}
+Após o ajuste da função, as posições dos centros e os pesos são armazenados em buffers na GPU. A renderização de cada quadro é dividida em duas passagens: uma passagem de computação em \textit{compute shaders}, responsável pelo traçado dos raios e pela produção da imagem em uma textura, e uma passagem de renderização, que desenha essa textura sobre toda a tela. Na passagem de computação do \textit{ray marching}, cada pixel é associado a um raio, processado por um grupo de trabalho de 64 invocações. A cada iteração, as invocações avaliam em paralelo as contribuições de diferentes centros da RBF na mesma posição atual do raio. Cada invocação acumula uma soma parcial, e estas são combinadas em etapas na memória compartilhada do grupo de incocações para obter o valor do campo. Uma das invocações usa esse valor para verificar a interseção com a superfície e atualizar a posição do raio. Ao término do percurso, essa invocação registra as métricas e escreve a cor do pixel na textura.
+
+O raio disparado em cada pixel possui origem na posição da câmera $O$ e direção $\vec{d}$. Essa direção é calculada a partir das coordenadas do centro do pixel e dos parâmetros da câmera, sendo normalizada, de forma que $\|\vec{d}\|=1$. Dessa forma, posição de um ponto $P$ ao longo desse raio é dada pela equação
+\begin{equation}
+P(t) = {O} + \vec{d}t.
+\label{eq:equacao4}
+\end{equation}
+Como a direção é unitária, o parâmetro $t$ representa a distância percorrida a partir da origem do raio.
+
+Antes de se iniciar o avanço do raio, verifica-se se o mesmo intercepta a caixa delimitadora da superfície. Aqueles que não a interceptam, apenas retornam a cor de fundo imediatamente. Para os demais, o avanço começa na entrada da caixa e é limitado pela saída da mesma, pelo número máximo de passos e pela distância máxima. Em uma dada iteração $i$ do avanço, um determinado raio encontra-se na posição $P(t_i)$. A estrategia selecionada determina o passo nessa posição (Seção~\ref{sec:estrategias}). O parâmetro do raio é entao atualizado por
+\begin{equation}
+t_{i+1} = t_i + \Delta t_i,
+\qquad \Delta t_i = \Delta t(P(t_i)),
+\label{eq:avanco-raio}
+\end{equation}
+em que $\Delta t_i$ corresponde à distância avançada na iteração $i$.
+
+O processo se encerra ao se atingir algum dos limites ou ao se detectar uma interseção. Essa detecção é identificada quando a avaliação da função se torna negativa ou quando o passo seguinte é menor ou igual à uma tolerância $\varepsilon$, indicando que o percurso do raio já se encontra dentro ou extremamente próximo da superfície. A normal da superfície é então calculada a partir do gradiente da função RBF e utilizada no cálculo de iluminação. A cor resultante é escrita em uma textura com as dimensões da imagem. Por fim, a passagem de renderização desenha essa textura sobre um retângulo que ocupa toda a tela.
+
+\section{Estratégias de estimativa de passo e kernels avaliados}\label{sec:estrategias}
+
+
+\subsection{Kernels utilizados\label{sec:kernels}}
+
+Dentre os diversos tipos de kernel $\phi(r)$, cinco de suporte infinito foram avaliados: linear, cúbico, quíntico, gaussiano e \textit{thin-plate}. Os quatro primeiros são definidos por
+\begin{equation}
+\begin{aligned}
+    \phi_{\mathrm{lin}}(r) &= r,\\
+    \phi_{\mathrm{cub}}(r) &= r^3,\\
+    \phi_{\mathrm{qui}}(r) &= r^5,\\
+    \phi_{\mathrm{gau}}(r) &= e^{-(\epsilon r)^2},
+    \qquad \epsilon>0,
+\end{aligned}
+\label{eq:kernels-utilizados}
+\end{equation}
+em que $\epsilon$ controla a forma do kernel gaussiano. O kernel \textit{thin-plate} é definido por
+\begin{equation}
+    \phi_{\mathrm{tp}}(r)=
+    \begin{cases}
+        r^2\ln(r), & r>0,\\
+        0, & r=0.
+    \end{cases}
+    \label{eq:kernel-thin-plate}
+\end{equation}
+
+\subsection{Estratégias de estimativa de passo\label{sec:estrategias}}
+
+Seja $Q$ a posição em que se calcula o passo. Foram implementadas quatro estratégias de avanço: passos fixos, estimativa baseada na magnitude do campo, estimativa baseada no gradiente e estimativa local de Lipschitz. Nas três estratégias de passo variável, calcula-se uma estimativa inicial $\Delta t_{\mathrm{base}}(Q)$ e aplica-se uma correção por potência
+\begin{equation}
+    \Delta t(Q)=a\Delta t_{\mathrm{base}}(Q)^b,
+    \label{eq:passo-potencia}
+\end{equation}
+em que $a$ é um fator de escala e $b$ é o expoente da correção. Ambos podem ser ajustados pela interface. Na implementação, aplica-se um limite mínimo $\varepsilon>0$ para evitar avanços nulos ou muito pequenos.
+
+Mantendo $b$ fixo, dobrar $a$ dobra o valor calculado pela expressão antes da aplicação do limite mínimo. Já o efeito de alterar $b$ depende do valor da estimativa inicial. Para $a>0$ e $0<\Delta t_{\mathrm{base}}(Q)<1$, um expoente menor aumenta o valor calculado. Para $\Delta t_{\mathrm{base}}(Q)>1$, o efeito se inverte. Quando $\Delta t_{\mathrm{base}}(Q)=1$, a correção resulta em $a$, independentemente do expoente. Com $a=b=1$, a expressão recupera a estimativa inicial. Essa transformação é uma correção empírica: seus parâmetros permitem modificar o avanço, mas não garantem que o passo calculado corresponda à distância até a superfície.
+
+\subsubsection{Passos fixos}
+
+Nessa estratégia, o raio é avança em intervalos regulares. A distância avançada a cada iteração é dada por
+\begin{equation}
+    \Delta t(Q) = h,
+    \label{eq:passo-fixo}
+\end{equation}
+em que $h$ é o comprimento do passo, fixado em $0.01$ nas unidades da cena. O campo escalar é avaliado a cada iteração para detectar a interseção. A estratégia de passos fixos é adotada como referência nas comparações. O uso de um passo pequeno permite avaliar o campo em posições mais próximas ao longo do raio, reduzindo a chance de deixar uma interseção sem detecção e favorecendo uma localização mais precisa das interseções detectadas. Em contrapartida, percorrer o mesmo trecho com passos menores exige mais avaliações do campo, o que tende a aumentar o tempo de renderização.
+
+\subsubsection{Estimativa baseada na magnitude do campo}
+
+Nessa estratégia, a magnitude do campo escalar na posição $Q$ é utilizada como estimativa inicial do passo
+\begin{equation}
+    \Delta t_{\mathrm{base}}(Q)=|f(Q)|.
+    \label{eq:passo-direto}
+\end{equation}
+Com $a=b=1$, obtém-se o uso direto da magnitude do campo, observando-se a aplicação deste tentando se comportar como uma função de distância. Como essa magnitude não representa necessariamente a distância até a superfície, seu uso direto pode produzir avanços excessivos ou exigir muitas iterações.
+
+\subsubsection{Estimativa baseada no gradiente.}
+
+A terceira estratégia considera a variação local do campo, dividindo sua magnitude pela magnitude do gradiente:
+\begin{equation}
+    \Delta t_{\mathrm{base}}(Q)=\frac{|f(Q)|}{\max\{\|\nabla f(Q)\|,\eta\}},
+    \label{eq:passo-gradiente}
+\end{equation}
+em que $\eta=10^{-2}$ é o limite inferior adotado para o
+denominador, evitando a divisão por valores nulos ou muito
+pequenos. O gradiente é calculado analiticamente a partir
+das derivadas dos kernels que compõem o campo RBF.
+
+\paragraph{Estimativa local de Lipschitz.}
+
+A estratégia de estimativa local de Lipschitz, inspirada no método de \cite{Batagelo2014GPUBasedST}, utiliza informações sobre a variação do campo em diferentes regiões do espaço. Para isso, a caixa delimitadora do modelo é dividida em uma grade regular de $64\times64\times64$ células. Em cada célula $c$, o gradiente é avaliado em quatro posições igualmente espaçadas por eixo, formando um conjunto $Q_c$ de $4^3=64$ pontos. Esses valores foram adotados porque, nos testes realizados, aumentar a resolução da grade ou o número de amostras por eixo elevou o tempo de pré-computação sem diferenças relevantes nas métricas avaliadas. Além disso, em grades muito refinadas, o menor espaçamento entre as amostras pode tornar suas coordenadas mais sensíveis a erros de arredondamento em ponto flutuante de 32 bits. A estimativa local é dada pelo maior valor da magnitude do gradiente observado nessas posições, respeitando um valor mínimo:
+\begin{equation}
+    L_c=\max\left\{L_{\min},\max_{q\in Q_c}\|\nabla f(q)\|\right\},
+    \label{eq:estimativa-lipschitz}
+\end{equation}
+em que $L_{\min}=10^{-4}$ evita valores nulos no denominador da equação \eqref{eq:passo-lipschitz}. As estimativas são calculadas na GPU em uma passagem de computação executada antes do \textit{ray marching}. Cada invocação processa uma célula da grade, avalia a magnitude do gradiente nas posições de amostragem e grava a estimativa resultante em um buffer, o qual é consultado durante o percurso dos raios. Este buffer armazena um valor de ponto flutuante de 32 bits por célula, totalizando $64^3 \times 32 = 8\,388\,608$ bits $=1MiB$.
+
+Durante o percurso do raio, identifica-se a célula $c(Q)$ associada à posição atual $Q$ e consulta-se a estimativa armazenada para essa célula. A estimativa inicial do passo é dada por
+\begin{equation}
+    \Delta t_{\mathrm{base}}(Q)=\frac{|f(Q)|}{L_{c(Q)}}.
+    \label{eq:passo-lipschitz}
+\end{equation}
+
+Essa divisão é motivada pela condição de Lipschitz da Equação~\eqref{eq:lipschitz}. Se a magnitude do gradiente não excede $L$ em nenhum ponto da célula, então, ao longo de um segmento de comprimento $d$ contido nela, a diferença entre os valores do campo nos dois extremos é de, no máximo, $Ld$. Em uma região onde o campo varia rapidamente, seu valor pode chegar a zero após um deslocamento curto. Por isso, para uma mesma magnitude $|f(Q)|$, uma estimativa maior de $L_{c(Q)}$ leva a um passo menor. Como $L_c$ é calculado a partir de um conjunto finito de amostras, ele pode subestimar a maior magnitude do gradiente na célula. O passo resultante é, portanto, uma estimativa heurística.
+
+\noindent\textbf{Pseudocódigo da estimativa local de Lipschitz}
+\begin{tabbing}
+    \hspace{1em}\=\hspace{1em}\=\kill
+    \textit{Preparação da grade na GPU}\\
+    \textbf{Em paralelo, para cada} célula $c$ da grade\\
+    \> $L_c \gets L_{\min}$\\
+    \> \textbf{Para cada} posição $q\in Q_c$\\
+    \>\> $L_c \gets \max\{L_c,\|\nabla f(q)\|\}$\\
+    \> Gravar $L_c$ no buffer da GPU\\[0.4em]
+    \textit{A cada iteração do raio, na posição $Q$}\\
+    Identificar a célula $c(Q)$ e consultar $L_{c(Q)}$\\
+    $\Delta t_{\mathrm{base}}(Q) \gets |f(Q)|/L_{c(Q)}$\\
+    $\Delta t(Q) \gets a\Delta t_{\mathrm{base}}(Q)^b$\\
+    \textbf{Se} $f(Q)<0$ ou $\Delta t(Q)\leq\varepsilon$\\
+    \> Registrar a interseção e encerrar o percurso\\
+    Aplicar a correção por potência com o limite mínimo\\
+    Avançar o raio até o limite da célula ou do passo calculado
+\end{tabbing}
+
+\section{Coleta e comparação de métricas \label{sec:metricas}}
+
+A cada captura, são armazenadas em um arquivo JSON as configurações do experimento, o tempo de GPU do quadro e as métricas por pixel. Para cada pixel, são registradas três informações sobre o raio correspondente:
+\begin{itemize}
+    \item \textbf{Distância da interseção.} Quando uma interseção é detectada, registra-se a distância entre a origem do raio e a posição em que o critério de detecção foi satisfeito. Quando o percurso termina sem detecção, registra-se a distância máxima configurada como marcador de ausência de interseção.
+
+    \item \textbf{Número de passos.} Registra-se o número de iterações executadas durante a busca, incluindo aquela em que a interseção é detectada, quando houver. Se o raio não intercepta a caixa delimitadora, o número de passos é zero.
+
+    \item \textbf{Indicador de interseção.} O indicador recebe valor $1$ quando a distância registrada é inferior à distância máxima configurada e valor $0$ nos demais casos. Esse indicador é utilizado na comparação da detecção entre as estratégias.
+\end{itemize}
+O tempo de GPU é obtido por meio do recurso \textit{timestamp-query} do WebGPU. São registrados dois instantes: o início da passagem de computação e o fim da passagem de renderização. A diferença entre eles, convertida para milissegundos, representa o tempo medido para o quadro analisado. 
+
+As métricas capturadas em cada arquivo são comparadas por um programa auxiliar, adotando-se uma das configurações como referência. A comparação considera pixels referentes a imagens do mesmo modelo, com a mesma posição de câmera e mesma resolução. A concordância de interseções corresponde à porcentagem de pixels em que ambas as configurações indicam a presença ou a ausência de interseção. São classificados como falsos positivos os casos em que apenas a configuração avaliada detecta uma interseção, e como falsos negativos aqueles em que apenas a referência a detecta. Essas porcentagens são calculadas sobre o total de pixels da imagem.
+
+Para os pixels em que ambas detectam uma interseção, calcula-se o erro absoluto médio entre as distâncias registradas:
+\begin{equation}
+    \mathrm{EAM} =
+    \frac{1}{|P|}
+    \sum_{p\in P}
+    \left|d_p-d_p^{\mathrm{ref}}\right|,
+    \label{eq:mae-intersecoes}
+\end{equation}
+em que $P$ é o conjunto de pixels com interseções detectadas em ambas as configurações, $d_p$ é a distância registrada pela configuração avaliada e $d_p^{\mathrm{ref}}$ é a distância correspondente na referência. Também são calculadas a média e a mediana do número de passos dos raios, permitindo comparar o esforço iterativo das estratégias.
+
+Como a referência é outra configuração do renderizador, as divergências de detecção e de distância são relativas a ela, não constituindo medidas de erro em relação à superfície exata.
+
+\section{Análise gráfica das estimativas de passo}
+Para analisar a relação entre os passos calculados e a distância à superfície, foram gerados gráficos de dispersão a partir de amostras do campo RBF. A análise utiliza posições amostradas em uma grade regular na caixa delimitadora do modelo, independentemente dos raios emitidos pela câmera. Foram adotadas 16 divisões por eixo, resultando em $17^3=4913$ posições de avaliação. Um exemplo de gráfico, explicado a seguir, pode ser visualizado na Figura~\ref{fig:graficoNaiveBunny}.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.5\textwidth]{figuras/graficoNaiveBunny.png}
+    \caption{Estimativa baseada na magnitude do campo para o modelo \textit{Bunny} ($a=b=1$)}
+    \label{fig:graficoNaiveBunny}
+\end{figure}
+
+Inicialmente, o campo é avaliado nos vértices da grade. Nas arestas ligadas a estes vértices cujos extremos apresentam valores de sinais opostos, a posição de cruzamento do nível zero é estimada por interpolação linear. As posições obtidas formam um conjunto discreto $Z$, utilizado como aproximação da superfície.
+
+Para cada posição amostrada $X$, calcula-se a menor distância euclidiana até os pontos desse conjunto:
+\begin{equation}
+    d(X) =
+    \min_{z\in Z}\|X-z\|.
+    \label{eq:distancia-aproximada}
+\end{equation}
+No mesmo ponto, calcula-se o tamanho do passo pela estratégia selecionada, utilizando a magnitude do campo e, quando necessário, o gradiente ou a estimativa local de Lipschitz.
+
+Cada amostra é representada no gráfico pelo tamanho do passo no eixo horizontal e pela distância aproximada $d(X)$ no eixo vertical. A reta $y=x$ representa a igualdade entre essas medidas. Pontos abaixo da reta correspondem a passos maiores que a distância aproximada, enquanto pontos acima correspondem a passos menores. Essa distribuição permite observar como as estratégias e os parâmetros respectivos modificam a relação entre o avanço calculado
+e a proximidade da superfície.
+
+A distância utilizada é uma estimativa e depende da resolução da grade e dos cruzamentos de zero encontrados, o qual também é uma estimativa por interpolação linear. Dessa forma, os gráficos fornecem uma análise aproximada do comportamento das estimativas, sem estabelecer garantias de que os passos não ultrapassem a superfície durante a renderização.
+
+
+\chapter{Resultados e Discussão}
+
+\section{Configuração dos experimentos}
+Os experimentos foram organizados para comparar os efeitos das estratégias de estimativa de passo sobre a renderização de superfícies implícitas representadas por RBFs. Embora tenham sido explorados os cinco kernels descritos em \ref{sec:kernels}, a análise apresentada concentra-se no kernel \textit{thin-plate}, definido na Equação~\ref{eq:kernel-thin-plate}.Essa escolha foi motivada pelos resultados mais satisfatórios observados nas avaliações visuais preliminares, considerando as configurações exploradas no projeto
+
+Para cada configuração avaliada, o campo RBF foi mantido fixo durante a comparação entre as estratégias, de modo que as diferenças observadas decorrem do avanço do raio, e não da alteração do campo que representa a superfície.
+
+Dentro das quatro estratégias descritas em \ref{sec:estrategias}, foram mantidas constantes a posição da câmera, a resolução da imagem, a iluminação da cena, o número máximo de passos e a distância máxima. Os experimentos foram executados em um computador equipado com um processador AMD Ryzen 5 5600, 32 GB de memória RAM, GPU AMD Radeon RX 7800 XT e utilizando o navegador Google Chrome. A resolução de renderização adotada foi de 1920 por 1080 pixels, gerando uma imagem em Full HD com uma boa definição, que permite visualizar detalhes das superfícies renderizadas. A quantidade máxima de pontos selecionada em cada modelo é apresentada na Tabela~\ref{tab:configuracoes-experimentos}. Optou-se por amostrar mais pontos nos modelos \textit{Bunny} e \textit{Dragon} para capturar melhor os detalhes da geometria.
+
+\begin{table}[htb]
+    \centering
+    \caption{Quantidade de pontos selecionados por modelo.}
+    \label{tab:configuracoes-experimentos}
+    \begin{tabular}{lc}
+        \hline
+        Modelo & Pontos selecionados na superfície \\
+        \hline
+        Esfera & 100 \\
+        Toro & 100 \\
+        \textit{Bunny} & 1000 \\
+        \textit{Dragon} & 1000 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Para todos os modelos, foram adotados o limite de 500 passos por raio, a distância máxima de 20 unidades nas coordenadas da cena e a tolerância $\varepsilon=10^{-4}$. Esses valores foram suficientes para avaliar com segurança os modelos utilizados, que se encontram próximos da câmera configurada. Na análise inicial das estimativas de passo, foram adotados os coeficientes $a=b=1$. Em seguida, foram avaliadas outras combinações desses coeficientes, e as configurações selecionadas para cada modelo foram utilizadas nas comparações visual e quantitativa.
+
+A resolução da malha do \textit{Marching cubes} foi fixada em 256 divisões por eixo. Como o algoritmo serviu apenas para uma comparação visual, ele foi implementado em CPU. O valor da resolução escolhida oferece uma boa qualidade sem elevar ao extremo o tempo de pré-processamento.
+
+\section{Relação entre o passo e a distância aproximada à superfície}
+
+A análise gráfica desta seção foi realizada com o modelo \textit{Bunny} com os coeficientes $a=b=1$. Nessa configuração, a expressão da correção por potência preserva a estimativa inicial de cada estratégia. Os gráficos relacionam o passo calculado à distância aproximada da superfície, obtida pelo procedimento descrito no capítulo anterior. Os outros modelos trabalhados possuem análises e resultados similares.
+
+A análise considera a distribuição das amostras em relação à reta de igualdade entre passo e distância, com atenção às regiões próximas da superfície. Passos maiores que a distância aproximada indicam situações em que a estimativa pode ser excessiva, enquanto passos menores indicam avanços mais conservadores. Essa comparação é interpretada em conjunto com as imagens e as métricas de renderização, considerando as limitações da aproximação de distância utilizada.
+
+
+Para o modelo \textit{Bunny}, o uso direto do campo, apresentado na Figura~\ref{fig:graficoNaiveBunny}, produz uma distribuição concentrada acima da reta de igualdade, indicando passos menores que a distância aproximada à superfície nessas amostras. A dispersão vertical mostra que posições com passos calculados semelhantes podem estar a diferentes distâncias da superfície. Portanto, a magnitude do campo não acompanha uniformemente essa distância. Também existem amostras abaixo da reta, nas quais o passo calculado excede a distância aproximada, mostrando que essa relação conservadora não ocorre em todas as posições avaliadas.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.5\textwidth]{figuras/graficoGradienteBunny.png}
+    \caption{Estimativa baseada no gradiente para o modelo \textit{Bunny} ($a = b = 1$)}
+    \label{fig:graficoGradienteBunny}
+\end{figure}
+
+Na estimativa baseada no gradiente, Figura~\ref{fig:graficoGradienteBunny}, a distribuição apresenta maior dispersão em relação à reta. Há posições com passos elevados associados a distâncias aproximadas menores, formando um conjunto de amostras abaixo dela, mesmo para regiões com distâncias pequenas. Em outras posições, os passos permanecem menores que a distância aproximada. Esse comportamento indica que a divisão pela magnitude do gradiente no ponto avaliado pode tanto reduzir quanto ampliar o avanço em relação ao uso direto, sem assegurar uma estimativa conservadora em todas as amostras.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.5\textwidth]{figuras/graficoGradLocalBunny.png}
+    \caption{Estimativa local de Lipschitz para o modelo \textit{Bunny} ($a = b = 1$)}
+    \label{fig:graficoGradLocalBunny}
+\end{figure}
+
+A estimativa local de Lipschitz, Figura~\ref{fig:graficoGradLocalBunny}, concentra a nuvem de pontos, sobretudo, acima da reta. Nas maiores distâncias representadas, observam-se passos menores que os produzidos pelo uso direto, aumentando o afastamento das amostras em relação à reta. Isso indica um comportamento mais conservador nessas regiões, que pode exigir mais iterações para percorrê-las.
+
+\section{Influência dos coeficientes da correção por potência}
+\label{sec:ajuste-coeficientes}
+
+A influência dos coeficientes $a$ e $b$ foi analisada a partir dos gráficos dos modelos, tomando a configuração $a=b=1$ como referência. Em cada comparação, foram mantidos o mesmo campo RBF e as mesmas posições de avaliação. Assim, a alteração dos coeficientes modifica o tamanho do passo no eixo horizontal, enquanto a distância aproximada de cada amostra permanece no eixo vertical.
+
+Inicialmente, variou-se o fator de escala $a$ com $b=1$. Foram avaliados valores abaixo e acima da referência. A Figura~\ref{fig:bunny-variacao-a-pequeno} e ~\ref{fig:bunny-variacao-a-grande} mostram, respectivamente, $a=0,5$ e $a = 1,5$. Para valores menores que $1$, as estimativas se tornam mais conservadoras, deslocando os pontos acima da reta de igualdade, e vice-versa. Vale notar que passos mais conservadores acompanham um custo computacional maior. Por outro lado, estimativas maiores que a distância reduzem o numero de passo, porém podem ultrapassar a superfície do modelo.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.5\textwidth]{figuras/grafico_naive_bunny_variacao_a_0,5.png}
+    \caption{Estimativa baseada na magnitude do campo para o modelo \textit{Bunny} ($a = 0.5, b = 1$)}
+    \label{fig:bunny-variacao-a-pequeno}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.5\textwidth]{figuras/grafico_naive_bunny_variacao_a_1,5.png}
+    \caption{Estimativa baseada na magnitude do campo para o modelo \textit{Bunny} ($a = 1.5, b = 1$)}
+    \label{fig:bunny-variacao-a-grande}
+\end{figure}
+
+Em seguida, variou-se o expoente $b$, mantendo-se $a=1$. As Figuras~\ref{fig:bunny-variacao-b-pequeno} e~\ref{fig:bunny-variacao-b-grande} apresentam, respectivamente, os resultados para $b=0.5$ e $b=1.5$. Com $b=0.5$, os passos inicialmente menores que 1 aumentam, deslocando as amostras para a direita. Próximo à origem, observa-se uma faixa de pontos abaixo da reta de igualdade, na qual os passos superestimam a distância aproximada à superfície. Com $b=1.5$, esses passos próximos da origem diminuem, e as amostras se concentram acima da reta nessa faixa. Para passos inicialmente maiores que 1, o efeito se inverte. Assim, a escolha de $b$ permite reduzir os passos próximos à origem do gráfico e ampliar os passos maiores, ou produzir o efeito contrário, dependendo do expoente adotado.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.5\textwidth]{figuras/grafico_naive_bunny_variacao_b_0,5.png}
+    \caption{Estimativa baseada na magnitude do campo para o modelo \textit{Bunny} ($a = 1, b = 0.5$)}
+    \label{fig:bunny-variacao-b-pequeno}
+\end{figure}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.5\textwidth]{figuras/grafico_naive_bunny_variacao_b_1,5.png}
+    \caption{Estimativa baseada na magnitude do campo para o modelo \textit{Bunny} ($a = 1, b = 1.5$)}
+    \label{fig:bunny-variacao-b-grande}
+\end{figure}
+
+Para a estimativa baseada na magnitude do campo no modelo \textit{Bunny}, escolheu-se o par $(a,b)=(0.91;\,1.11)$ empiricamente, por inspeção visual da distribuição dos pontos em relação à reta $y=x$, das porcentagem de pontos abaixo dessa reta, por um erro médio absoluto aceitável além da ausência de artefatos visuais na imagem renderizada. Em seguida, para avaliar o efeito de pequenas alterações em torno do par escolhido, variou-se um coeficiente por vez em $\pm 0.10$, mantendo fixos o outro coeficiente.
+
+A Figura~\ref{fig:bunny-variacao-local} apresenta as variações em torno do par adotado, com a mesma escala em todos os gráficos. A configuração de referência, $a=b=1$, é apresentada na Figura~\ref{fig:graficoNaiveBunny}.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}[t]{0.47\linewidth}
+        \centering
+        \textbf{Variação de $a$ com $b=1.11$}\par\smallskip
+
+        \includegraphics[width=\linewidth]{figuras/naive_a0.81_b1.11-plot.png}\par
+        $a=0.81$\par\medskip
+
+        \includegraphics[width=\linewidth]{figuras/naive_a0.91_b1.11-plot.png}\par
+        $a=0.91$ (par adotado)\par\medskip
+
+        \includegraphics[width=\linewidth]{figuras/naive_a1.01_b1.11-plot.png}\par
+        $a=1.01$
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.47\linewidth}
+        \centering
+        \textbf{Variação de $b$ com $a=0.91$}\par\smallskip
+
+        \includegraphics[width=\linewidth]{figuras/naive_a0.91_b1.01-plot.png}\par
+        $b=1.01$\par\medskip
+
+        \includegraphics[width=\linewidth]{figuras/naive_a0.91_b1.11-plot.png}\par
+        $b=1.11$ (par adotado)\par\medskip
+
+        \includegraphics[width=\linewidth]{figuras/naive_a0.91_b1.21-plot.png}\par
+        $b=1.21$
+    \end{minipage}
+    \caption{Variação dos coeficientes em torno do par adotado para
+    a estimativa baseada na magnitude do campo no modelo
+    \textit{Bunny}. O eixo horizontal indica o tamanho do passo,
+    e o vertical, a distância aproximada à superfície.
+    A reta $y=x$ indica a igualdade entre as duas medidas.}
+    \label{fig:bunny-variacao-local}
+\end{figure}
+
+Para cada configuração, calculou-se o percentual das $N$ posições amostradas $Q_i$ que correspondem a pontos abaixo da reta $y=x$, isto é, para as quais $\Delta t(Q_i)>d(Q_i)$. Calculou-se também o erro absoluto médio, $\frac{1}{N}\sum_{i=1}^{N}|\Delta t(Q_i)-d(Q_i)|$, que mede a diferença absoluta média entre o passo calculado e a distância aproximada à superfície, em unidades da cena. A Tabela~\ref{tab:bunny-variacao-coeficientes} apresenta os resultados.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Efeito da variação dos coeficientes na estimativa baseada
+    na magnitude do campo para o modelo \textit{Bunny}.}
+    \label{tab:bunny-variacao-coeficientes}
+    \begin{tabular}{lcccc}
+        \hline
+        Configuração & $a$ & $b$ & Abaixo da reta (\%) & Erro absoluto médio \\
+        \hline
+        Referência & $1{,}00$ & $1{,}00$ & $5{,}58$ & $0{,}0947$ \\
+        Par adotado & $0{,}91$ & $1{,}11$ & $1{,}02$ & $0{,}1468$ \\
+        $a$ menor & $0{,}81$ & $1{,}11$ & $0{,}06$ & $0{,}1793$ \\
+        $a$ maior & $1{,}01$ & $1{,}11$ & $4{,}01$ & $0{,}1182$ \\
+        $b$ menor & $0{,}91$ & $1{,}01$ & $1{,}08$ & $0{,}1248$ \\
+        $b$ maior & $0{,}91$ & $1{,}21$ & $1{,}08$ & $0{,}1664$ \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Em relação à referência, o par adotado reduziu o percentual de amostras abaixo da reta de $5.58\%$ para $1.02\%$, enquanto o erro absoluto médio aumentou de $0.0947$ para $0.1468$. Com $b$ fixo, reduzir $a$ deslocou os pontos para a esquerda, diminuindo a frequência de passos que excedem a distância aproximada e aumentando o erro absoluto médio. Com $a$ fixo, os três valores de $b$ produziram percentuais próximos, entre $1.02\%$ e $1.08\%$, enquanto o erro absoluto médio aumentou com $b$.
+
+A Tabela~\ref{tab:coeficientes-selecionados} apresenta os pares selecionados para cada modelo e estratégia de passo variável. Para todos eles, foi realizada análise similar ao modelo \textit{Bunny} apresentada nesta seção. Esses pares foram adotados nas comparações das seções seguintes.
+
+
+
+\begin{table}[htb]
+    \centering
+    \caption{Coeficientes $(a,b)$ selecionados por modelo e estratégia.}
+    \label{tab:coeficientes-selecionados}
+    \begin{tabular}{lccc}
+        \hline
+        Modelo & Magnitude do campo & Gradiente & Lipschitz local \\
+        \hline
+        Esfera & $(0.65,0.75)$ & $(0.59,0.97)$ & $(0.60,0.71)$ \\
+        Toro & $(0.58,1.23)$ & $(0.45,0.61)$ & $(0.68,1.11)$ \\
+        \textit{Bunny} & $(0.91,1.11)$ & $(0.55,1.18)$ & $(0.89,1.19)$ \\
+        \textit{Dragon} & $(0.92,1.20)$ & $(0.59,1.50)$ & $(0.73,1.24)$ \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\section{Comparação qualitativa das imagens}
+
+Para cada modelo, foram comparadas as imagens obtidas pelas três estratégias de passo com os coeficientes da Tabela~\ref{tab:coeficientes-selecionados} e pela estratégia de passos fixos. Também foi incluída, como referência visual complementar, a renderização da malha extraída do mesmo campo RBF pelo algoritmo \textit{Marching Cubes}. A câmera e a resolução foram mantidos fixos em todas as comparações.
+
+\begingroup
+\newcommand{\painelQualitativo}[2]{%
+    \begin{minipage}[b]{0.31\textwidth}
+        \centering
+        \includegraphics[width=\linewidth,height=0.22\textheight,keepaspectratio]{figuras/#1.png}\par
+        \small #2
+    \end{minipage}%
+}
+
+As Figuras~\ref{fig:qualitativa-esfera}, \ref{fig:qualitativa-toro}, \ref{fig:qualitativa-bunny} e~\ref{fig:qualitativa-dragon} apresentam as renderizações dos quatro modelos.
+
+\begin{figure}[htbp]
+    \centering
+    \painelQualitativo{modelo_sphere_naive}{(a) Magnitude do campo}\hfill
+    \painelQualitativo{modelo_sphere_gradient}{(b) Gradiente}\hfill
+    \painelQualitativo{modelo_sphere_cell}{(c) Lipschitz local}
+
+    \medskip
+    \painelQualitativo{modelo_sphere_step}{(d) Passos fixos}\quad
+    \painelQualitativo{modelo_sphere_cubes}{(e) \textit{Marching Cubes}}
+    \caption{Comparação visual das renderizações da esfera.}
+    \label{fig:qualitativa-esfera}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \painelQualitativo{modelo_torus_naive}{(a) Magnitude do campo}\hfill
+    \painelQualitativo{modelo_torus_gradient}{(b) Gradiente}\hfill
+    \painelQualitativo{modelo_torus_cell}{(c) Lipschitz local}
+
+    \medskip
+    \painelQualitativo{modelo_torus_step}{(d) Passos fixos}\quad
+    \painelQualitativo{modelo_torus_cubes}{(e) \textit{Marching Cubes}}
+    \caption{Comparação visual das renderizações do toro.}
+    \label{fig:qualitativa-toro}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \painelQualitativo{modelo_bunny_naive}{(a) Magnitude do campo}\hfill
+    \painelQualitativo{modelo_bunny_gradient}{(b) Gradiente}\hfill
+    \painelQualitativo{modelo_bunny_cell}{(c) Lipschitz local}
+
+    \medskip
+    \painelQualitativo{modelo_bunny_step}{(d) Passos fixos}\quad
+    \painelQualitativo{modelo_bunny_cubes}{(e) \textit{Marching Cubes}}
+    \caption{Comparação visual das renderizações do modelo \textit{Bunny}.}
+    \label{fig:qualitativa-bunny}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \painelQualitativo{modelo_dragon_naive}{(a) Magnitude do campo}\hfill
+    \painelQualitativo{modelo_dragon_gradient}{(b) Gradiente}\hfill
+    \painelQualitativo{modelo_dragon_cell}{(c) Lipschitz local}
+
+    \medskip
+    \painelQualitativo{modelo_dragon_step}{(d) Passos fixos}\quad
+    \painelQualitativo{modelo_dragon_cubes}{(e) \textit{Marching Cubes}}
+    \caption{Comparação visual das renderizações do modelo \textit{Dragon}.}
+    \label{fig:qualitativa-dragon}
+\end{figure}
+
+\endgroup
+
+De modo geral, as três estratégias de passo variável produziram imagens visualmente semelhantes às obtidas com passos fixos e com o \textit{Marching Cubes}. A forma geral e os principais contornos foram preservados nos quatro modelos. As irregularidades observadas foram localizadas e ficaram mais evidentes no modelo \textit{Dragon}.
+
+Neste modelo, detalhes menores da cabeça e das patas aparecem suavizados nas imagens, inclusive na malha extraída pelo \textit{Marching Cubes}. Como esse efeito é comum às renderizações do mesmo campo RBF, ele sugere uma limitação do campo, dado o número reduzido de amostras em relação ao número real de vértices, na representação dos detalhes mais finos do modelo. Na imagem obtida com a estratégia baseada no gradiente, observam-se ainda artefatos pontuais na crista superior e no corpo próximo à pata traseira. O detalhamento dessas diferenças podem ser vistas na Figura~\ref{fig:qualitativa-dragon-detalhes}.
+
+\begin{figure}[htbp]
+    \centering
+    \begin{tabular}{@{}cc@{}}
+        \includegraphics[width=0.34\linewidth]{figuras/modelo_dragon_gradient_zoom_crista.png}
+        &
+        \includegraphics[width=0.34\linewidth]{figuras/modelo_dragon_cubes_zoom_crista.png}
+        \\
+        \small (a) Crista, gradiente
+        &
+        \small (b) Crista, \textit{Marching Cubes}
+        \\[0.75em]
+        \includegraphics[width=0.34\linewidth]{figuras/modelo_dragon_gradient_zoom_body.png}
+        &
+        \includegraphics[width=0.34\linewidth]{figuras/modelo_dragon_cubes_zoom_body.png}
+        \\
+        \small (c) Corpo, gradiente
+        &
+        \small (d) Corpo, \textit{Marching Cubes}
+    \end{tabular}
+    \caption{Detalhes da crista e da região próxima à pata traseira
+    do modelo \textit{Dragon}.}
+    \label{fig:qualitativa-dragon-detalhes}
+\end{figure}
+
+\section{Comparação quantitativa}
+
+Para cada modelo, adotou-se a estratégia de passos fixos como referência para a comparação quantitativa. As tabelas apresentam o tempo de GPU por quadro, a concordância na detecção de interseções, as porcentagens de falsos positivos (FP) e falsos negativos (FN), o erro absoluto médio (EAM) das distâncias registradas e a média e a mediana do número de passos, todas explicadas em na Seção~\ref{sec:metricas}
+
+\begingroup
+\setlength{\tabcolsep}{3pt}
+
+\begin{table}[htb]
+    \centering
+    \caption{Comparação quantitativa das estratégias para a esfera.}
+    \label{tab:quantitativa-esfera}
+    \small
+    \begin{tabular}{lrrrrrrr}
+        \hline
+        Estratégia & GPU (ms) & Concord. (\%) & FP (\%) & FN (\%) & EAM & Média & Mediana \\
+        \hline
+        Passos fixos (ref.) & 32,440320 & 100,000000 & 0,000000 & 0,000000 & 0,000000 & 59,165131 & 58,0 \\
+        Magnitude do campo & 11,730944 & \textbf{100,000000 }& \textbf{0,000000} & 0,000000 & 0,004993 &  \textbf{4,866002} &  \textbf{4,0} \\
+        Gradiente          &  \textbf{7,733248} &  99,998882 & 0,001118 & 0,000000 & 0,005216 & 18,019117 & 14,0 \\
+        Lipschitz local    & 23,789568 &  99,999028 & 0,000972 & 0,000000 & \textbf{0,004384} & 22,118014 & 22,0 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\begin{table}[htb]
+    \centering
+    \caption{Comparação quantitativa das estratégias para o toro.}
+    \label{tab:quantitativa-toro}
+    \small
+    \begin{tabular}{lrrrrrrr}
+        \hline
+        Estratégia & GPU (ms) & Concord. (\%) & FP (\%) & FN (\%) & EAM & Média & Mediana \\
+        \hline
+        Passos fixos (ref.) & 38,076416 & 100,000000 & 0,000000 & 0,000000 & 0,000000 & 52,474467 & 37,0 \\
+        Magnitude do campo & 28,246016 &  99,863760 & 0,096432 & \textbf{0,039808 }& \textbf{0,014881 }& 50,141769 & 41,0 \\
+        Gradiente          & \textbf{16,842752} &  99,746719 & 0,174686 & 0,078594 & 0,032009 &  \textbf{5,136684} &  \textbf{4,0} \\
+        Lipschitz local    & 36,110336 &  \textbf{99,871829 }& \textbf{0,088170} & 0,040002 & 0,015062 & 49,673172 & 41,0 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\begin{table}[htb]
+    \centering
+    \caption{Comparação quantitativa das estratégias para o modelo \textit{Bunny}.}
+    \label{tab:quantitativa-bunny}
+    \small
+    \begin{tabular}{lrrrrrrr}
+        \hline
+        Estratégia & GPU (ms) & Concord. (\%) & FP (\%) & FN (\%) & EAM & Média & Mediana \\
+        \hline
+        Passos fixos (ref.) & 151,257088 & 100,000000 & 0,000000 & 0,000000 & 0,000000 & 50,938892 & 42,0 \\
+        Magnitude do campo &  \textbf{42,205184} &  \textbf{99,983815 }& \textbf{0,016185 }& \textbf{0,000000 }& \textbf{0,006195} & \textbf{18,031628 }& \textbf{15,0} \\
+        Gradiente          &  68,288512 &  99,979391 & 0,020560 & 0,000049 & 0,006915 & 34,231740 & 28,0 \\
+        Lipschitz local    &  93,454336 &  99,982988 & 0,016283 & 0,000729 & 0,006235 & 53,147510 & 44,0 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\begin{table}[htb]
+    \centering
+    \caption{Comparação quantitativa das estratégias para o modelo \textit{Dragon}.}
+    \label{tab:quantitativa-dragon}
+    \small
+    \begin{tabular}{lrrrrrrr}
+        \hline
+        Estratégia & GPU (ms) & Concord. (\%) & FP (\%) & FN (\%) & EAM & Média & Mediana \\
+        \hline
+        Passos fixos (ref.) & 88,735744 & 100,000000 & 0,000000 & 0,000000 & 0,000000 & 60,994740 & 64,0 \\
+        Magnitude do campo & \textbf{36,962304} &  \textbf{99,903130 }& \textbf{0,096870 }& \textbf{0,000000} & 0,011263 & \textbf{24,335664 }& \textbf{21,0} \\
+        Gradiente          & 76,546048 &  99,857393 & 0,135219 & 0,007388 & 0,016163 & 67,965143 & 58,0 \\
+        Lipschitz local    & 68,812800 &  99,900943 & 0,098863 & 0,000194 & \textbf{0,011257} & 57,193246 & 55,0 \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\endgroup
+
+A menor concordância na detecção de interseções foi aproximadamente $99.75\%$, ou seja, em todas as estratégias, praticamente todos os pixels foram detectados corretamente. No toro e no modelo \textit{Dragon}, a estratégia baseada no gradiente apresentou a menor concordância e o maior erro absoluto médio em relação à referência. No toro, essas divergências vieram acompanhadas do menor tempo de GPU e do menor número médio de passos. Por outro lado, no modelo \textit{Dragon}, o gradiente levou mais tempo que as outras estratégias.
+
+Uma possível explicação para as divergências está no caráter local da estimativa. O gradiente descreve a variação do campo no ponto avaliado, enquanto o passo percorre um trecho ao longo do qual essa variação pode mudar. Se o campo diminuir mais rapidamente adiante, por exemplo, o passo pode ultrapassar uma interseção antes da próxima avaliação.
+
+O maior tempo de GPU para os modelos mais complexos nessa estratégia, provavelmente se dá pelo maior custo de se calcular o gradiente, o qual considera todos os centros do modelo.
+
+\chapter{Conclusão e trabalhos futuros}
+Nos quadros analisados, as três estratégias de passo variável reduziram o tempo de GPU em relação aos passos fixos, com concordância na detecção de interseções de pelo menos $99.74\%$. A estratégia baseada na magnitude do campo obteve os menores tempos no modelo \textit{Bunny} e no modelo \textit{Dragon} e apresentou maior concordância do que a estratégia baseada no gradiente nos quatro modelos. O gradiente foi mais rápido na esfera e no toro, mas apresentou o maior erro absoluto médio nas distâncias registradas em todos os modelos. A estimativa local de Lipschitz, por sua vez, obteve o menor erro na esfera e no \textit{Dragon}.
+
+A análise gráfica realizada com os coeficientes $a=b=1$ mostrou que uma mesma estratégia pode produzir passos maiores ou menores que a distância à superfície, dependendo da posição avaliada. A variação desses parâmetros permitiu ajustar o tamanho dos passos, e os gráficos auxiliaram na seleção dos coeficientes para cada modelo. Com as configurações selecionadas, as estratégias de passo variável reduziram o tempo de GPU em relação aos passos fixos e preservaram a forma geral e os principais contornos dos modelos.
+
+Para os modelos e imagens avaliados, a escolha da estratégia depende da prioridade dada ao tempo de GPU e á localização das interseções. A alta concordância na detecção indica que as estratégias identificaram a presença ou a ausência de interseção nos mesmo pixels na maior parte da imagem. Já o erro nas distâncias mostra quanto as posições registradas ao longo dos raios diferiam daquelas obtidas com passos fixos.
+
+\section{Trabalhos futuros}
+Como trabalho futuro, propõe-se selecionar sistematicamente os coeficientes $a$ e $b$, definidos empiricamente neste trabalho, por meio da amostragem do espaço de parâmetros $(a,b)$. Uma análise preliminar mostrou que minimizar apenas o erro absoluto médio pode favorecer configurações que superestimam a distância à superfície em muitas amostras. Uma alternativa é usar uma função de erro assimétrica que atribua maior peso aos resíduos negativos $d(Q_i)-\Delta t(Q_i)$, correspondentes aos pontos abaixo da reta de igualdade. Os pares selecionados poderiam então ser avaliados em diferentes posições de câmera, considerando o tempo de GPU e as divergências na detecção de interseções.
+
+Seria possível também combinar funções de base radial de suporte compacto com uma estrutura de aceleração espacial. Como cada centro contribui apenas dentro de seu raio de influência, uma grade regular poderia associar a cada célula os centros cujas regiões de suporte a interceptam. Durante o \textit{ray marching}, a avaliação do campo consultaria apenas os centros associados à célula que contém o ponto avaliado. Essa abordagem permitiria investigar até que ponto é possível aumentar o número de centros amostrados na superfície para representar detalhes mais finos, mantendo o tempo de GPU por quadro em um nível aceitável.
+
+Outra possibilidade é refinar a posição das interseções quando duas amostras consecutivas ao longo do raio apresentam valores do campo com sinais opostos. A posição do cruzamento pode ser estimada por interpolação linear ou refinada pelo método da bisseção até que o intervalo seja menor que uma tolerância predefinida. A comparação entre os métodos permitiria avaliar o ganho de precisão e o custo das avaliações adicionais do campo.
+
+
+\postextual
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% R E F E R Ê N C I A S  (OBRIGATÓRIO)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\bibliography{elementos-postextuais/referencias.bib}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% G L O S S A R I O (opcional)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\addcontentsline{toc}{chapter}{GLOSSÁRIO} %\glossaryname
+
+\glsaddall[types={main}]
+\printglossary
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% A P Ê N D I C E S  (Opcional) 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%\textrm{\textcolor{red}{Apêndice(s) (Este item é elaborado 
+% pelo próprio autor do trabalho e serve para  complementar
+% a sua argumentação.  É um elemento \textbf{opcional)}.}}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\clearpage
+%\begin{apendicesenv}
+
+%\begin{vplace}
+%{\centering
+%\ABNTEXchapterfont{\textrm{APÊNDICES}}
+%\par}
+%\end{vplace}
+%\newpage
+%\input{elementos-postextuais/apendice-1.tex}
+%\newpage
+%\input{elementos-postextuais/apendice-2.tex}
+%\end{apendicesenv}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% A N E X O S   (Opcional) 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% \textrm{\textcolor{red}{Anexos (Este item é constituído por 
+% documentos complementares ao texto do trabalho e que não são 
+% elaborados pelo autor do mesmo, servem para fundamentação, 
+% comprovação e ilustração. É um elemento \textbf{opcional}).}}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\clearpage
+%%\begin{anexosenv}
+
+%%\begin{vplace}
+%%{\centering
+%%\ABNTEXchapterfont{ANEXOS}
+%%\par}
+%%\end{vplace}
+%%\newpage
+%%\input{elementos-postextuais/anexo-1.tex}
+%%\newpage
+%%\input{elementos-postextuais/anexo-2.tex}
+%\end{anexosenv}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% F I M   D O  D O C U M E N T O
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\end{document}

@@ -17,7 +17,44 @@ npm install
 npm run dev
 ```
 
-4. Open `http://localhost:8080`.
+4. Open `http://localhost:8000`.
+
+## Batch experiments
+
+1. Edit `BATCH_CONFIG` and `BATCH_SCENES` in `src/batch-experiments.ts`.
+   Each scene sets its surface sample count and camera pitch. The sphere and
+   torus use 100 samples, and the Bunny and Dragon use 1000. The torus uses pitch
+   0.5, and the other models use 0.1.
+2. Run `npm run dev` and open `http://localhost:8000/?batch`.
+3. Follow progress in the browser console. Execution stops on the first error.
+
+The batch inherits the rendering settings from `DEFAULT_EXPERIMENT_STATE`;
+keep its backend set to ray marching. Each scene runs every combination of
+`a` and `b` from 0 to 2 in increments of 0.1 for the naive, gradient and
+cell-local Lipschitz strategies. This produces 1323 cases per scene.
+For each case, the batch rebuilds the RBF, prepares the Lipschitz grid as needed,
+recalculates the distance analysis, and renders three warmup frames before
+capturing one image and one measurement. Camera settings and resolution stay
+fixed across all cases for a scene, and interactive controls are disabled.
+
+Files are saved locally as `results/<model>/<strategy>.png`, `.json`, and
+`<strategy>-plot.png` (1000 × 750 px with an opaque dark background), with
+strategy names `naive`, `gradient`, `cellLocalLipschitz` or `stepTracing`.
+Existing files are overwritten: if multiple cases use the same model and
+strategy, only the last completed case remains.
+
+The metrics JSON keeps the existing format, including the effective RBF and ray
+marching settings, per-pixel distance/step count/hit, and `frameGpuTimeMs`.
+The GPU time covers compute and drawing, excluding setup and file export.
+Image and metrics come from the same frame. This is a single measurement, not
+an average or FPS benchmark. Use the existing metric comparison scripts for
+further analysis.
+
+Saving requires the local development server and a browser with WebGPU and
+`timestamp-query`. In interactive mode, **Capture Metrics** saves the same
+three files and overwrites any batch or manual capture for that model and
+strategy. Apply pending changes with **Apply RBF Config** or **Apply Lipschitz
+Grid** before capturing.
 
 ## Build
 

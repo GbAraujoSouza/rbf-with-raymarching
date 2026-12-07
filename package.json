@@ -8,6 +8,7 @@
     "build": "webpack --mode production",
     "typecheck": "tsc --noEmit",
     "compare-metrics": "node scripts/compare-metrics.ts",
+    "compare-all-metrics": "bash scripts/compare-all-metrics.sh",
     "heatmap": "node scripts/heatmap.ts",
     "offline-parser": "python3 scripts/offline-parser.py"
   },
