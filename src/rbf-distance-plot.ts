@@ -27,7 +27,7 @@ export class RbfDistancePlot {
         const canvas = document.createElement("canvas");
         canvas.width = 1000;
         canvas.height = 750;
-        return new RbfDistancePlot(canvas, document.createElement("span"), config, false);
+        return new RbfDistancePlot(canvas, config, false);
     }
 
     private readonly chart: Chart<"scatter" | "line", PlotPoint[]>;
@@ -39,7 +39,6 @@ export class RbfDistancePlot {
 
     constructor(
         canvas: HTMLCanvasElement,
-        private readonly statusElement: HTMLElement,
         rayMarchingConfig: RayMarchingConfig,
         responsive = true,
     ) {
@@ -49,7 +48,7 @@ export class RbfDistancePlot {
             data: {
                 datasets: [
                     {
-                        label: "Amostras",
+                        //label: "Amostras",
                         data: [],
                         pointBackgroundColor: "rgba(255, 255, 255, 0.42)",
                         pointBorderWidth: 0,
@@ -60,6 +59,7 @@ export class RbfDistancePlot {
                         label: "Distância Ideal",
                         data: [],
                         borderColor: "#fb7185",
+                        backgroundColor: "#fb7185",
                         borderWidth: 1.5,
                         pointRadius: 0,
                     },
@@ -77,7 +77,9 @@ export class RbfDistancePlot {
                     legend: {
                         labels: {
                             color: "rgba(255, 255, 255, 0.75)",
+                            filter: (item) => item.text==="Distância Ideal",
                         },
+                        // display: false,
                     },
                 },
                 scales: {
@@ -86,7 +88,7 @@ export class RbfDistancePlot {
                         min: 0,
                         title: {
                             display: true,
-                            text: "tamanho do passo",
+                            text: "Δt",
                             color: "rgba(255, 255, 255, 0.8)",
                         },
                         ticks: {
@@ -186,7 +188,7 @@ export class RbfDistancePlot {
         this.analysisFit = fit;
         this.analysis = undefined;
         this.lipschitzGrid = lipschitzGrid;
-        this.statusElement.textContent = "Calculating...";
+        //this.statusElement.textContent = "Calculating...";
 
         const finishAnalysis = () => {
             if (this.finishAnalysis !== finishAnalysis) return;
@@ -228,7 +230,7 @@ export class RbfDistancePlot {
             for (const dataset of this.chart.data.datasets) {
                 dataset.data = [];
             }
-            this.statusElement.textContent = "Lipschitz grid unavailable";
+            //this.statusElement.textContent = "Lipschitz grid unavailable";
             this.chart.update("none");
             return;
         }
@@ -239,12 +241,8 @@ export class RbfDistancePlot {
             y: sample.dist,
         }));
         let axisMaximum = 2;
-        // for (const point of points) {
-        //     axisMaximum = Math.max(axisMaximum, point.x, point.y);
-        // }
-        // axisMaximum = axisMaximum > 0 ? axisMaximum * 1.05 : 1;
 
-        this.chart.data.datasets[0].label = this.stepDatasetLabel();
+        //this.chart.data.datasets[0].label = this.stepDatasetLabel();
         this.chart.data.datasets[0].data = points;
         this.chart.data.datasets[1].data =
             points.length > 0
@@ -305,12 +303,12 @@ export class RbfDistancePlot {
 
     private updateStatus(analysis: RbfDistanceAnalysis): void {
         if (analysis.zeroCrossingCount === 0) {
-            this.statusElement.textContent = `${analysis.gridSampleCount.toLocaleString()} samples · no zero crossings`;
+            //this.statusElement.textContent = `${analysis.gridSampleCount.toLocaleString()} samples · no zero crossings`;
             return;
         }
 
-        this.statusElement.textContent =
-            `${analysis.gridSampleCount.toLocaleString()} amostras · ` +
-            `${analysis.elapsedMilliseconds.toFixed(1)} ms`;
+        // this.statusElement.textContent =
+        //     `${analysis.gridSampleCount.toLocaleString()} amostras · ` +
+        //     `${analysis.elapsedMilliseconds.toFixed(1)} ms`;
     }
 }

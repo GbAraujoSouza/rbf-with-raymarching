@@ -74,7 +74,7 @@ export class Renderer {
 
     yaw: number = 0.0;
     pitch: number = 0.1;
-    radius: number = 5;
+    radius: number = 10;
     readonly target: Vec3 = vec3.fromValues(0, 0, 0);
     readonly fieldOfView: number = Math.PI / 4;
 

@@ -57,7 +57,7 @@ export interface ExperimentState {
 }
 
 export const DEFAULT_EXPERIMENT_STATE: ExperimentState = {
-    sceneId: "dragon",
+    sceneId: "bunny",
     renderMode: RenderMode.shaded,
     marchingCubesConfig: {
         resolution: 64,
@@ -65,7 +65,7 @@ export const DEFAULT_EXPERIMENT_STATE: ExperimentState = {
         extraPadding: 0,
     },
     rayMarchingConfig: {
-        strategy: StepStrategy.naive,
+        strategy: StepStrategy.cellLocalLipschitz,
         epsilon: 1e-4,
         maxDistance: 20,
         maxSteps: 500,
@@ -75,7 +75,7 @@ export const DEFAULT_EXPERIMENT_STATE: ExperimentState = {
         lipschitzSamplesPerAxis: 4,
     },
     rbfConfig: {
-        surfaceSampleCount: 100,
+        surfaceSampleCount: 1000,
         gaussianEpsilon: 1.35,
         sphereRadius: 1.5,
         debugPointRadius: 0.02,
@@ -84,5 +84,5 @@ export const DEFAULT_EXPERIMENT_STATE: ExperimentState = {
         kernel: RbfKernel.thinPlate,
     },
     showControlPoints: false,
-    renderBackend: RenderBackend.marchingCubes,
+    renderBackend: RenderBackend.rayMarching,
 };

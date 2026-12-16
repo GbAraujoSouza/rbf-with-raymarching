@@ -5,7 +5,6 @@
 % ---
 \input{formatacao}
 \usepackage{pdfpages}
-%asdfasdfsdfasd
 % ---
 % GLOSSÁRIO
 % ---
@@ -41,7 +40,13 @@
 % Para elaborar a ficha catalográfica siga as instruções em
 % http://fichacatalografica.sibi.ufrj.br/}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%\vspace*{1cm}
 \begin{fichacatalografica}
+%\begin{figure}[b]
+%\centering
+%\includegraphics[width=14.217cm,height=9.929cm]{ModeloMonografiaDCCUFRJ-img001.png}
+%\end{figure}
+% Opcionalmente você pode usar
 \includepdf{fig_ficha_catalografica.pdf}
 \end{fichacatalografica}
 
@@ -99,11 +104,11 @@
 % L I S T A   D E   C Ó D I G O S (OPCIONAL)
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\pdfbookmark[0]{\lstlistlistingname}{lol}
-\begin{KeepFromToc}
-\lstlistoflistings
-\end{KeepFromToc}
-\cleardoublepage
+%\pdfbookmark[0]{\lstlistlistingname}{lol}
+%\begin{KeepFromToc}
+%\lstlistoflistings
+%\end{KeepFromToc}
+%\cleardoublepage
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % L I S T A   D E   T A B E L A S  (OPCIONAL)
@@ -186,7 +191,7 @@ Comparar experimentalmente estratégias de estimativa e correção do passo do a
 \section{Metodologia}
 Este trabalho utiliza uma abordagem experimental, com avaliações quantitativas e visuais. Inicialmente, são amostrados pontos em superfícies definidas matematicamente e em malhas tridimensionais obtidas em um repositório público. A partir dos pontos selecionados e das respectivas normais, são construídas restrições sobre a superfície e fora dela para o ajuste de um campo escalar por RBFs. O campo resultante é utilizado em um renderizador de \textit{ray marching} implementado em WebGPU.
 
-Sobre essa mesma implementação são aplicadas diferentes estratégias de avanço: passos fixos, uso direto do valor do campo, estimativa baseada na magnitude do gradiente e estimativa local de Lipschitz. Também é analisada a influência de parâmetros em uma correção por potência nas estrategia de passo variáveis. Nas comparações, modifica-se a estratégia de avanço ou seus parâmetros específicos, mantendo-se constantes a superfície, o kernel da RBF, a câmera, a resolução da imagem e os demais parâmetros comuns de renderização.
+Sobre essa mesma implementação são aplicadas diferentes estratégias de avanço: passos fixos, uso direto do valor do campo, estimativa baseada na magnitude do gradiente e estimativa local de Lipschitz. Também é analisada a influência de parâmetros em uma correção por potência nas estratégias de passo variável. Nas comparações, modifica-se a estratégia de avanço ou seus parâmetros específicos, mantendo-se constantes a superfície, o kernel da RBF, a câmera, a resolução da imagem e os demais parâmetros comuns de renderização.
 
 A análise utiliza gráficos que relacionam o tamanho dos passos calculados a uma aproximação da distância à superfície. Esses gráficos permitem examinar o comportamento das estimativas e o efeito da variação de seus parâmetros. A título de comparação visual, também são extraídas malhas poligonais do mesmo campo pelo algoritmo \textit{Marching Cubes}. As imagens dessas malhas são utilizadas como referência complementar para identificar artefatos, regiões não detectadas e diferenças na representação da geometria.
 
@@ -302,7 +307,19 @@ f(p_i)=0,\qquad q_i = p_i+\delta n_i, \qquad f(q_i)=\delta,
 \label{eq:equacao3}
 \end{equation}
 
-Visando reduzir o número de pontos amostrados nas malhas tridimensionais, foi empregada uma técnica de seleção gulosa, inspirada em \cite{carr2001}. Primeiro, é selecionado um conjunto inicial de pontos. Em seguida, a função é reajustada e acrescenta-se o ponto cujas restrições apresentam o maior resíduo. Para cada ponto candidato, o resíduo é a maior diferença absoluta entre o valor calculado pelo campo RBF e o valor prescrito nas restrições associadas ao ponto. Esse processo ocorre iterativamente até que o número de pontos configurado seja atingido.
+Visando reduzir o número de pontos amostrados nas malhas tridimensionais, foi empregada uma técnica de seleção gulosa, inspirada em \cite{carr2001}. Primeiro, seleciona-se um conjunto inicial de pontos de maneira regular do conjunto total de vértices da malha geométrica. A cada iteração $k$, ajusta-se um campo $f_k$ a partir dos pontos já selecionados. Em seguida, o campo é avaliado no ponto $p_i$, e em seu ponto deslocado $q_i$, de cada candidato ainda não selecionado. Para cada um, é calculado o resíduo
+\begin{equation}
+    \epsilon = d_i - f_k(p_i)
+\end{equation}
+onde $d_i$ representa a menor distância euclidiana entre o ponto $i$ e os outros pontos já selecionados. Esse processo é realizado de maneira iterativa até que se selecione o numero de pontos desejados. A Figura~\ref{fig:selecaoGulosa} mostra uma iteração representada em duas dimensões para melhor entendimento.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.5\textwidth]{figuras/RABISCA.png}
+    \caption{Uma iteração da seleção gulosa. O campo é ajustado com as restrições já selecionadas, e o vértice com maior resíduo é acrescentado ao conjunto}
+    \label{fig:selecaoGulosa}
+\end{figure}
+
 
 \section{Renderização por \textit{ray marching} em WebGPU}
 Após o ajuste da função, as posições dos centros e os pesos são armazenados em buffers na GPU. A renderização de cada quadro é dividida em duas passagens: uma passagem de computação em \textit{compute shaders}, responsável pelo traçado dos raios e pela produção da imagem em uma textura, e uma passagem de renderização, que desenha essa textura sobre toda a tela. Na passagem de computação do \textit{ray marching}, cada pixel é associado a um raio, processado por um grupo de trabalho de 64 invocações. A cada iteração, as invocações avaliam em paralelo as contribuições de diferentes centros da RBF na mesma posição atual do raio. Cada invocação acumula uma soma parcial, e estas são combinadas em etapas na memória compartilhada do grupo de incocações para obter o valor do campo. Uma das invocações usa esse valor para verificar a interseção com a superfície e atualizar a posição do raio. Ao término do percurso, essa invocação registra as métricas e escreve a cor do pixel na textura.
@@ -458,7 +475,7 @@ Para analisar a relação entre os passos calculados e a distância à superfíc
 
 \begin{figure}[ht]
     \centering
-    \includegraphics[width=0.5\textwidth]{figuras/graficoNaiveBunny.png}
+    \includegraphics[width=0.5\textwidth]{figuras/naiveBunnyV2.png}
     \caption{Estimativa baseada na magnitude do campo para o modelo \textit{Bunny} ($a=b=1$)}
     \label{fig:graficoNaiveBunny}
 \end{figure}
@@ -476,7 +493,14 @@ No mesmo ponto, calcula-se o tamanho do passo pela estratégia selecionada, util
 Cada amostra é representada no gráfico pelo tamanho do passo no eixo horizontal e pela distância aproximada $d(X)$ no eixo vertical. A reta $y=x$ representa a igualdade entre essas medidas. Pontos abaixo da reta correspondem a passos maiores que a distância aproximada, enquanto pontos acima correspondem a passos menores. Essa distribuição permite observar como as estratégias e os parâmetros respectivos modificam a relação entre o avanço calculado
 e a proximidade da superfície.
 
-A distância utilizada é uma estimativa e depende da resolução da grade e dos cruzamentos de zero encontrados, o qual também é uma estimativa por interpolação linear. Dessa forma, os gráficos fornecem uma análise aproximada do comportamento das estimativas, sem estabelecer garantias de que os passos não ultrapassem a superfície durante a renderização.
+A distância utilizada é uma estimativa e depende da resolução da grade e dos cruzamentos de zero encontrados, o qual também é uma estimativa por interpolação linear. Dessa forma, os gráficos fornecem uma análise aproximada do comportamento das estimativas, sem estabelecer garantias de que os passos não ultrapassem a superfície durante a renderização. A Figura~\ref{fig:Grade} mostra uma esquematização em duas dimensões da grade formada, dos pontos interpolados nas arestas e a distância de um ponto $X$.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.5\textwidth]{figuras/Grade.png}
+    \caption{Exemplo bidimensional da construção de uma amostra do gráfico. Os pontos em azul representam os pontos do conjunto $Z$ e e $X$ representa a avaliação feita em cada vértice da grade.}
+    \label{fig:Grade}
+\end{figure}
 
 
 \chapter{Resultados e Discussão}
@@ -519,7 +543,7 @@ Para o modelo \textit{Bunny}, o uso direto do campo, apresentado na Figura~\ref{
 
 \begin{figure}[ht]
     \centering
-    \includegraphics[width=0.5\textwidth]{figuras/graficoGradienteBunny.png}
+    \includegraphics[width=0.5\textwidth]{figuras/gradientBunnyV2.png}
     \caption{Estimativa baseada no gradiente para o modelo \textit{Bunny} ($a = b = 1$)}
     \label{fig:graficoGradienteBunny}
 \end{figure}
@@ -528,7 +552,7 @@ Na estimativa baseada no gradiente, Figura~\ref{fig:graficoGradienteBunny}, a di
 
 \begin{figure}[ht]
     \centering
-    \includegraphics[width=0.5\textwidth]{figuras/graficoGradLocalBunny.png}
+    \includegraphics[width=0.5\textwidth]{figuras/cellBunnyV2.png}
     \caption{Estimativa local de Lipschitz para o modelo \textit{Bunny} ($a = b = 1$)}
     \label{fig:graficoGradLocalBunny}
 \end{figure}
@@ -544,14 +568,14 @@ Inicialmente, variou-se o fator de escala $a$ com $b=1$. Foram avaliados valores
 
 \begin{figure}[ht]
     \centering
-    \includegraphics[width=0.5\textwidth]{figuras/grafico_naive_bunny_variacao_a_0,5.png}
+    \includegraphics[width=0.5\textwidth]{figuras/naiveBunnyV2-a05.png}
     \caption{Estimativa baseada na magnitude do campo para o modelo \textit{Bunny} ($a = 0.5, b = 1$)}
     \label{fig:bunny-variacao-a-pequeno}
 \end{figure}
 
 \begin{figure}[ht]
     \centering
-    \includegraphics[width=0.5\textwidth]{figuras/grafico_naive_bunny_variacao_a_1,5.png}
+    \includegraphics[width=0.5\textwidth]{figuras/naiveBunnyV2-a15.png}
     \caption{Estimativa baseada na magnitude do campo para o modelo \textit{Bunny} ($a = 1.5, b = 1$)}
     \label{fig:bunny-variacao-a-grande}
 \end{figure}
@@ -560,14 +584,14 @@ Em seguida, variou-se o expoente $b$, mantendo-se $a=1$. As Figuras~\ref{fig:bun
 
 \begin{figure}[ht]
     \centering
-    \includegraphics[width=0.5\textwidth]{figuras/grafico_naive_bunny_variacao_b_0,5.png}
+    \includegraphics[width=0.5\textwidth]{figuras/naiveBunnyV2-b05.png}
     \caption{Estimativa baseada na magnitude do campo para o modelo \textit{Bunny} ($a = 1, b = 0.5$)}
     \label{fig:bunny-variacao-b-pequeno}
 \end{figure}
 
 \begin{figure}[ht]
     \centering
-    \includegraphics[width=0.5\textwidth]{figuras/grafico_naive_bunny_variacao_b_1,5.png}
+    \includegraphics[width=0.5\textwidth]{figuras/naiveBunnyV2-b15.png}
     \caption{Estimativa baseada na magnitude do campo para o modelo \textit{Bunny} ($a = 1, b = 1.5$)}
     \label{fig:bunny-variacao-b-grande}
 \end{figure}
@@ -754,7 +778,7 @@ Neste modelo, detalhes menores da cabeça e das patas aparecem suavizados nas im
 
 \section{Comparação quantitativa}
 
-Para cada modelo, adotou-se a estratégia de passos fixos como referência para a comparação quantitativa. As tabelas apresentam o tempo de GPU por quadro, a concordância na detecção de interseções, as porcentagens de falsos positivos (FP) e falsos negativos (FN), o erro absoluto médio (EAM) das distâncias registradas e a média e a mediana do número de passos, todas explicadas em na Seção~\ref{sec:metricas}
+Para cada modelo, adotou-se a estratégia de passos fixos como referência para a comparação quantitativa. As tabelas apresentam o tempo de GPU por quadro, a concordância na detecção de interseções, as porcentagens de falsos positivos (FP) e falsos negativos (FN), o erro absoluto médio (EAM) das distâncias registradas e a média e a mediana do número de passos, todas explicadas na Seção~\ref{sec:metricas}
 
 \begingroup
 \setlength{\tabcolsep}{3pt}
@@ -768,10 +792,10 @@ Para cada modelo, adotou-se a estratégia de passos fixos como referência para 
         \hline
         Estratégia & GPU (ms) & Concord. (\%) & FP (\%) & FN (\%) & EAM & Média & Mediana \\
         \hline
-        Passos fixos (ref.) & 32,440320 & 100,000000 & 0,000000 & 0,000000 & 0,000000 & 59,165131 & 58,0 \\
-        Magnitude do campo & 11,730944 & \textbf{100,000000 }& \textbf{0,000000} & 0,000000 & 0,004993 &  \textbf{4,866002} &  \textbf{4,0} \\
-        Gradiente          &  \textbf{7,733248} &  99,998882 & 0,001118 & 0,000000 & 0,005216 & 18,019117 & 14,0 \\
-        Lipschitz local    & 23,789568 &  99,999028 & 0,000972 & 0,000000 & \textbf{0,004384} & 22,118014 & 22,0 \\
+        Passos fixos (ref.) & 32,4403 & 100,0000 & 0,0000 & 0,0000 & 0,0000 & 59,1651 & 58,0 \\
+        Magnitude do campo & 11,7309 & \textbf{100,0000}& \textbf{0,0000} & 0,0000 & 0,0049 &  \textbf{4,8660} &  \textbf{4,0} \\
+        Gradiente          &  \textbf{7,7332} &  99,9988 & 0,0011 & 0,0000 & 0,0052 & 18,0191 & 14,0 \\
+        Lipschitz local    & 23,7895 &  99,9990 & 0,0009 & 0,0000 & \textbf{0,0043} & 22,1180 & 22,0 \\
         \hline
     \end{tabular}
 \end{table}
@@ -785,10 +809,10 @@ Para cada modelo, adotou-se a estratégia de passos fixos como referência para 
         \hline
         Estratégia & GPU (ms) & Concord. (\%) & FP (\%) & FN (\%) & EAM & Média & Mediana \\
         \hline
-        Passos fixos (ref.) & 38,076416 & 100,000000 & 0,000000 & 0,000000 & 0,000000 & 52,474467 & 37,0 \\
-        Magnitude do campo & 28,246016 &  99,863760 & 0,096432 & \textbf{0,039808 }& \textbf{0,014881 }& 50,141769 & 41,0 \\
-        Gradiente          & \textbf{16,842752} &  99,746719 & 0,174686 & 0,078594 & 0,032009 &  \textbf{5,136684} &  \textbf{4,0} \\
-        Lipschitz local    & 36,110336 &  \textbf{99,871829 }& \textbf{0,088170} & 0,040002 & 0,015062 & 49,673172 & 41,0 \\
+        Passos fixos (ref.) & 38,0764 & 100,0000 & 0,0000 & 0,0000 & 0,0000 & 52,4744 & 37,0 \\
+        Magnitude do campo & 28,2460 &  99,8637 & 0,0964 & \textbf{0,0398}& \textbf{0,0148 }& 50,1417 & 41,0 \\
+        Gradiente          & \textbf{16,8427} &  99,7467 & 0,1746 & 0,0785 & 0,0320 &  \textbf{5,1366} &  \textbf{4,0} \\
+        Lipschitz local    & 36,1103 &  \textbf{99,8718}& \textbf{0,0881} & 0,0400 & 0,0150 & 49,6731 & 41,0 \\
         \hline
     \end{tabular}
 \end{table}
@@ -802,10 +826,10 @@ Para cada modelo, adotou-se a estratégia de passos fixos como referência para 
         \hline
         Estratégia & GPU (ms) & Concord. (\%) & FP (\%) & FN (\%) & EAM & Média & Mediana \\
         \hline
-        Passos fixos (ref.) & 151,257088 & 100,000000 & 0,000000 & 0,000000 & 0,000000 & 50,938892 & 42,0 \\
-        Magnitude do campo &  \textbf{42,205184} &  \textbf{99,983815 }& \textbf{0,016185 }& \textbf{0,000000 }& \textbf{0,006195} & \textbf{18,031628 }& \textbf{15,0} \\
-        Gradiente          &  68,288512 &  99,979391 & 0,020560 & 0,000049 & 0,006915 & 34,231740 & 28,0 \\
-        Lipschitz local    &  93,454336 &  99,982988 & 0,016283 & 0,000729 & 0,006235 & 53,147510 & 44,0 \\
+        Passos fixos (ref.) & 151,2570 & 100,0000 & 0,0000 & 0,0000 & 0,0000 & 50,9388 & 42,0 \\
+        Magnitude do campo &  \textbf{42,2051} &  \textbf{99,9838}& \textbf{0,0161}& \textbf{0,0000}& \textbf{0,0061} & \textbf{18,0316}& \textbf{15,0} \\
+        Gradiente          &  68,2885 &  99,9793 & 0,0205 & 0,0000 & 0,0069 & 34,2317 & 28,0 \\
+        Lipschitz local    &  93,4543 &  99,9829 & 0,0162 & 0,0007 & 0,0062 & 53,1475 & 44,0 \\
         \hline
     \end{tabular}
 \end{table}
@@ -819,10 +843,10 @@ Para cada modelo, adotou-se a estratégia de passos fixos como referência para 
         \hline
         Estratégia & GPU (ms) & Concord. (\%) & FP (\%) & FN (\%) & EAM & Média & Mediana \\
         \hline
-        Passos fixos (ref.) & 88,735744 & 100,000000 & 0,000000 & 0,000000 & 0,000000 & 60,994740 & 64,0 \\
-        Magnitude do campo & \textbf{36,962304} &  \textbf{99,903130 }& \textbf{0,096870 }& \textbf{0,000000} & 0,011263 & \textbf{24,335664 }& \textbf{21,0} \\
-        Gradiente          & 76,546048 &  99,857393 & 0,135219 & 0,007388 & 0,016163 & 67,965143 & 58,0 \\
-        Lipschitz local    & 68,812800 &  99,900943 & 0,098863 & 0,000194 & \textbf{0,011257} & 57,193246 & 55,0 \\
+        Passos fixos (ref.) & 88,7357 & 100,0000 & 0,0000 & 0,0000 & 0,0000 & 60,9947 & 64,0 \\
+        Magnitude do campo & \textbf{36,9623} &  \textbf{99,9031}& \textbf{0,0968}& \textbf{0,0000} & 0,0112 & \textbf{24,3356}& \textbf{21,0} \\
+        Gradiente          & 76,5460 &  99,8573 & 0,1352 & 0,0073 & 0,0161 & 67,9651 & 58,0 \\
+        Lipschitz local    & 68,8128 &  99,9009 & 0,0988 & 0,0001 & \textbf{0,0112} & 57,1932 & 55,0 \\
         \hline
     \end{tabular}
 \end{table}

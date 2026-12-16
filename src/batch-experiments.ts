@@ -22,10 +22,10 @@ interface BatchScene {
 }
 
 export const BATCH_SCENES: BatchScene[] = [
-    // { sceneId: "sphere", surfaceSampleCount: 100, pitch: 0.1 },
+    //{ sceneId: "sphere", surfaceSampleCount: 100, pitch: 0.1 },
     // { sceneId: "torus", surfaceSampleCount: 100, pitch: 0.5 },
-    // { sceneId: "bunny", surfaceSampleCount: 1000, pitch: 0.1 },
-    { sceneId: "dragon", surfaceSampleCount: 1000, pitch: 0.1 },
+    { sceneId: "bunny", surfaceSampleCount: 1000, pitch: 0.1 },
+    // { sceneId: "dragon", surfaceSampleCount: 1000, pitch: 0.1 },
 ];
 
 const STEP_STRATEGIES = [
@@ -72,8 +72,8 @@ export async function runBatch(canvas: HTMLCanvasElement): Promise<void> {
     );
 
     // const cases = createCoefficientCases();
-    const cases = [[0.59, 1.50]].map(([correctionLinear, correctionPower]) => ({
-        strategy: StepStrategy.stepTracing,
+    const cases = [[1.00, 1.00]].map(([correctionLinear, correctionPower]) => ({
+        strategy: StepStrategy.naive,
         correctionLinear,
         correctionPower,
     }));

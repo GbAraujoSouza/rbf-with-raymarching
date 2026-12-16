@@ -3,7 +3,7 @@ import { evaluateRbfField } from "./rbf-field";
 import { evaluateRbfGradient } from "./lipschitz-grid";
 import { RbfFitConfig, RbfFitResult } from "./rbf";
 
-export const RBF_DISTANCE_GRID_RESOLUTION = 16;
+export const RBF_DISTANCE_GRID_RESOLUTION = 64;
 
 const ZERO_TOLERANCE = 1e-8;
 
@@ -216,7 +216,18 @@ export function analyzeRbfDistance(
 ): RbfDistanceAnalysis {
     const start = performance.now();
     const grid = sampleBoundingBox(fit, config, resolution);
+
+    const zeroesStart = performance.now();
     const zeroes = findZeroCrossings(grid);
+    //const zeroes = fit.samples.map((sample) => sample.position);
+
+    const zeroesEnd = performance.now();
+    console.log(
+        "Calculate zeroes took: ",
+        (zeroesEnd - zeroesStart) / 100.0,
+        " Seconds",
+    );
+
     const samples = calculateDistances(grid, zeroes, fit, config);
 
     return {

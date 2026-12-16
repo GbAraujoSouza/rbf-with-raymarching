@@ -33,13 +33,12 @@ async function initializeApplication(): Promise<void> {
     const plotStatus = document.querySelector<HTMLElement>(
         "#rbf-distance-status",
     );
-    if (!plotCanvas || !plotStatus) {
+    if (!plotCanvas) {
         throw new Error("Missing required RBF distance plot nodes.");
     }
 
     const distancePlot = new RbfDistancePlot(
         plotCanvas,
-        plotStatus,
         renderer.experimentState.rayMarchingConfig,
     );
     renderer.onRbfFitChanged((fit, config) => {

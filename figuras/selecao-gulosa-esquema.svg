@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1260" height="425" viewBox="0 0 1260 425" role="img" aria-labelledby="title desc">
+  <title id="title">Uma iteração da seleção gulosa de vértices</title>
+  <desc id="desc">Três painéis mostram o ajuste do campo, a avaliação de dois candidatos e a inclusão do candidato B, que tem o maior resíduo entre as restrições na superfície e no ponto deslocado pela normal. Os valores são ilustrativos.</desc>
+  <defs>
+    <style>
+      text { font-family: 'DejaVu Sans', sans-serif; fill: #172735; }
+      .heading { font-size: 21px; font-weight: bold; }
+      .body { font-size: 17px; }
+      .column { font-size: 15px; font-weight: bold; }
+      .label { font-size: 19px; font-weight: bold; }
+      .panel { fill: #f7f9fb; stroke: #ced8de; }
+      .surface { fill: none; stroke: #8b9aa5; stroke-width: 2.5; }
+      .normal { fill: none; stroke: #566b78; stroke-width: 1.6; stroke-dasharray: 4 3; }
+      .selected { fill: #126377; stroke: #126377; stroke-width: 2; }
+      .candidate { fill: #fff; stroke: #405664; stroke-width: 2; }
+      .added { fill: #a74323; stroke: #a74323; stroke-width: 2; }
+      .accent { fill: #a74323; }
+    </style>
+    <path id="curve" class="surface" d="M24 185 C34 181 39 179 45 177 C76 164 99 164 130 164 C175 164 200 145 245 145 C278 145 300 163 320 177 C333 186 350 189 371 187"/>
+    <g id="existing">
+      <path class="normal" d="M45 177 L32 132 M320 177 L347 139"/>
+      <circle class="selected" cx="45" cy="177" r="5"/>
+      <circle class="selected" cx="320" cy="177" r="5"/>
+      <rect class="selected" x="28" y="128" width="8" height="8"/>
+      <rect class="selected" x="343" y="135" width="8" height="8"/>
+    </g>
+    <g id="pending">
+      <circle class="candidate" cx="130" cy="164" r="5"/>
+      <circle class="candidate" cx="245" cy="145" r="5"/>
+    </g>
+  </defs>
+
+  <rect width="1260" height="425" fill="#fff"/>
+  <g transform="translate(20 15)">
+    <rect class="panel" width="394" height="342" rx="7"/>
+    <text class="heading" x="20" y="35">(a) Ajustar o campo atual</text>
+    <text class="body" x="20" y="62">Usar as restrições já selecionadas.</text>
+    <use xlink:href="#curve"/>
+    <use xlink:href="#existing"/>
+    <use xlink:href="#pending"/>
+    <text class="label" x="17" y="229">Campo fₖ</text>
+    <text class="body" x="17" y="255">Cada vértice selecionado entra</text>
+    <text class="body" x="17" y="278">com sua restrição na superfície</text>
+    <text class="body" x="17" y="301">e com a restrição deslocada.</text>
+  </g>
+
+  <g transform="translate(433 15)">
+    <rect class="panel" width="394" height="342" rx="7"/>
+    <text class="heading" x="20" y="35">(b) Avaliar os candidatos</text>
+    <text class="body" x="20" y="62">Comparar fₖ(p) com 0 e fₖ(q) com δ.</text>
+    <use xlink:href="#curve"/>
+    <use xlink:href="#existing"/>
+    <use xlink:href="#pending"/>
+    <path class="normal" d="M130 157 V122 M245 138 V103"/>
+    <rect class="candidate" x="126" y="113" width="8" height="8"/>
+    <rect class="candidate" x="241" y="94" width="8" height="8"/>
+    <text class="label" x="138" y="188">p<tspan baseline-shift="sub" font-size="13">A</tspan></text>
+    <text class="label" x="142" y="115">q<tspan baseline-shift="sub" font-size="13">A</tspan></text>
+    <text class="label" x="251" y="171">p<tspan baseline-shift="sub" font-size="13">B</tspan></text>
+    <text class="label" x="256" y="96">q<tspan baseline-shift="sub" font-size="13">B</tspan></text>
+    <path d="M20 210 H374" stroke="#ced8de"/>
+    <text class="column" x="27" y="236">Candidato</text>
+    <text class="column" x="143" y="236" text-anchor="middle">|fₖ(p)|</text>
+    <text class="column" x="237" y="236" text-anchor="middle">|fₖ(q) − δ|</text>
+    <text class="column" x="338" y="236" text-anchor="middle">Máximo</text>
+    <text class="body" x="30" y="265">A</text>
+    <text class="body" x="143" y="265" text-anchor="middle">0,03</text>
+    <text class="body" x="237" y="265" text-anchor="middle">0,03</text>
+    <text class="body" x="338" y="265" text-anchor="middle">0,03</text>
+    <rect x="20" y="274" width="354" height="33" rx="4" fill="#f7e7df"/>
+    <text class="body accent" x="30" y="297" font-weight="bold">B</text>
+    <text class="body" x="143" y="297" text-anchor="middle">0,02</text>
+    <text class="body" x="237" y="297" text-anchor="middle">0,18</text>
+    <text class="body accent" x="338" y="297" text-anchor="middle" font-weight="bold">0,18</text>
+    <text x="30" y="328" font-size="14">Valores ilustrativos.</text>
+  </g>
+
+  <g transform="translate(846 15)">
+    <rect class="panel" width="394" height="342" rx="7"/>
+    <text class="heading" x="20" y="35">(c) Incluir o vértice escolhido</text>
+    <text class="body" x="20" y="62">B é escolhido pelo desvio em q<tspan baseline-shift="sub" font-size="12">B</tspan>.</text>
+    <use xlink:href="#curve"/>
+    <use xlink:href="#existing"/>
+    <circle class="candidate" cx="130" cy="164" r="5"/>
+    <path d="M245 138 V103" stroke="#a74323" stroke-width="1.6" stroke-dasharray="4 3"/>
+    <circle class="added" cx="245" cy="145" r="6"/>
+    <rect class="added" x="240" y="93" width="10" height="10"/>
+    <text class="label accent" x="251" y="172">p<tspan baseline-shift="sub" font-size="13">B</tspan></text>
+    <text class="label accent" x="257" y="96">q<tspan baseline-shift="sub" font-size="13">B</tspan></text>
+    <text class="label" x="17" y="229">Campo fₖ₊₁</text>
+    <text class="body" x="17" y="255">Incluir as duas restrições de B</text>
+    <text class="body" x="17" y="278">e reajustar o campo.</text>
+  </g>
+
+  <g transform="translate(0 389)">
+    <circle class="selected" cx="31" cy="0" r="5"/>
+    <text class="body" x="45" y="6">Vértice já selecionado</text>
+    <circle class="candidate" cx="300" cy="0" r="5"/>
+    <text class="body" x="315" y="6">Vértice candidato</text>
+    <rect class="candidate" x="551" y="-4" width="8" height="8"/>
+    <text class="body" x="570" y="6">Restrição deslocada</text>
+    <path class="surface" d="M816 0 H844"/>
+    <text class="body" x="856" y="6">Perfil da superfície amostrada</text>
+  </g>
+</svg>
